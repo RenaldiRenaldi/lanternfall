@@ -137,8 +137,8 @@
             mode<2.5?1.-step(.055,abs(length(r)-.23)):
             1.-step(.055,abs(abs(r.x)-abs(r.y)));
           rune*=step(.20,uvv.y)*(1.-step(.77,uvv.y));
-          float a=max(rim,rune);float brightness=mode<1.5?1.:mode<2.5?.72:.47;
-          gl_FragColor=vec4(hue*brightness*(.5+lit*1.4),a*(.58+.42*lit));}`,
+          float a=max(rim,rune);float brightness=mode<1.5?1.:mode<2.5?.78:.58;
+          gl_FragColor=vec4(mix(hue,vec3(1.),.3*(1.-lit))*brightness*(1.+lit*1.4),a*(.58+.42*lit));}`,
       });
       mesh(new T.PlaneGeometry(p.width, .52), face, p.x, p.y-.16, p.depth/2+.025, group);
     }

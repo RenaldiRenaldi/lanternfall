@@ -62,6 +62,9 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
     await page.keyboard.down('KeyD');
     for (let i=0; i<150; i++) {
       const s = await snap();
+      if (s.state === 'complete' && index === platforms.length-2) {
+        await page.keyboard.up('Space'); await page.keyboard.up('KeyD'); return s;
+      }
       assert.equal(s.state, 'playing', JSON.stringify(s));
       await aim(s.player.x+5,s.player.y+.1);
       if (jumping && s.player.x > next.x-.45) await page.keyboard.up('KeyD');
@@ -133,7 +136,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
   assert.equal(win.state,'complete'); assert.equal(win.collected,4); assert.equal(win.lives,2);
   await page.keyboard.up('KeyD');
   await page.screenshot({path:'artifacts/prismatic-finish.png'});
-  // The completion menu's Next control carries lives into the new level.
+  // Verify packed ordering and the default level after returning to a fresh URL.
   await page.goto(base); await page.waitForFunction(()=>window.Lanternfall); await step();
   // Read-only level ordering and default-colour checks.
   assert.deepEqual(await page.evaluate(()=>LANTERN_LEVELS.map(l=>l.id)),['vesper-01','ember01']);

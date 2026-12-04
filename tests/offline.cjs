@@ -42,7 +42,7 @@ const assert = require("node:assert/strict");
     () => window.Lanternfall?.snapshot().render.calls > 0,
   );
   const startup = Date.now() - start;
-  assert.ok(startup < 10000, "first frame must render within 10 seconds");
+  assert.ok(startup < 10000, `first frame must render within 10 seconds (measured ${startup} ms)`);
   const firstFrameMemory = await page.evaluate(() => ({
     jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
     renderer: Lanternfall.snapshot().render,
@@ -69,9 +69,10 @@ const assert = require("node:assert/strict");
   assert.ok(audio.oscillators >= 3);
   await page.keyboard.press("KeyQ");
   assert.equal((await page.evaluate(() => Lanternfall.snapshot())).lanternColor, "teal");
-  await page.waitForTimeout(550);
+  await page.waitForFunction(() => Lanternfall.snapshot().switchCooldown <= 0);
   await page.keyboard.press("Digit3");
   assert.equal((await page.evaluate(() => Lanternfall.snapshot())).lanternColor, "rose");
+  await page.waitForFunction(() => document.getElementById("lantern-color").textContent === "ROSE");
   assert.equal(await page.locator("#lantern-color").textContent(), "ROSE");
   // Both packed levels and generated sign textures must also load without HTTP.
   const ember = new URL(page.url()); ember.searchParams.set("level", "ember01");

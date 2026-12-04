@@ -126,6 +126,16 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   );
   await page.keyboard.up("KeyD");
   await page.keyboard.up("Space");
+  assert.equal(await page.locator("#next-level").textContent(), "Next: EMBER 01 →");
+  await page.click("#next-level");
+  await page.waitForFunction(() => window.Lanternfall?.snapshot().level === "ember01");
+  await step();
+  await page.click("#primary");
+  await step();
+  assert.equal((await snapshot()).lives, win.lives, "Next preserves the run's lives");
+  await page.goto(url);
+  await page.waitForFunction(() => window.Lanternfall);
+  await step();
   await page.click("#primary");
   await step();
   // Walk just past the edge; a jump during coyote time must rise.
