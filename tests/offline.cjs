@@ -41,6 +41,10 @@ const assert = require("node:assert/strict");
     () => window.Lanternfall?.snapshot().render.calls > 0,
   );
   const startup = Date.now() - start;
+  const firstFrameMemory = await page.evaluate(() => ({
+    jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
+    renderer: Lanternfall.snapshot().render,
+  }));
   await page.screenshot({ path: "artifacts/offline-title.png" });
   await page.click("#primary");
   await page.waitForTimeout(200);
@@ -70,6 +74,7 @@ const assert = require("node:assert/strict");
     JSON.stringify(
       {
         offlineFirstRenderedFrameMs: startup,
+        firstFrameMemory,
         realTimeMovement: s.player,
         webAudio: audio,
         errors,

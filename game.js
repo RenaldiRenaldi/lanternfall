@@ -67,10 +67,10 @@
  void main(){ world=(modelMatrix*vec4(position,1.)).xyz;norm=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(world,1.); }`,
     fragmentShader: `
  uniform vec2 pool; uniform float power; uniform float clock; varying vec3 world; varying vec3 norm;
- void main(){float d=distance(world.xy,pool);float lit=(1.-smoothstep(3.35,3.7,d))*power;
+ void main(){float d=distance(world.xy,pool);float lit=(1.-smoothstep(3.3,3.7,d))*power;
  float facet=.38+.45*max(0.,dot(normalize(norm),normalize(vec3(-.4,1.,.8))));
- vec3 ghost=vec3(.19,.28,.43)*facet;vec3 stone=mix(vec3(.29,.30,.40),vec3(.86,.64,.29),max(0.,norm.y)) * facet;
- gl_FragColor=vec4(mix(ghost,stone,lit)+vec3(.17,.10,.025)*lit,mix(.19,1.,lit)); }`,
+ vec3 ghost=vec3(.25,.36,.53)*facet;vec3 stone=mix(vec3(.29,.30,.40),vec3(.86,.64,.29),max(0.,norm.y)) * facet;
+ gl_FragColor=vec4(mix(ghost,stone,lit)+vec3(.17,.10,.025)*lit,mix(.26,1.,lit)); }`,
   });
   const platforms = level.platforms.map((p, i) => {
     const group = new T.Group();
@@ -91,11 +91,11 @@
       p.width,
       0.025,
       0.035,
-      material(0x7084a5, {
-        emissive: 0x283955,
-        emissiveIntensity: 0.45,
+      material(0x8ea6c9, {
+        emissive: 0x4b668e,
+        emissiveIntensity: 0.6,
         transparent: true,
-        opacity: 0.5,
+        opacity: 0.68,
       }),
       p.x,
       p.y + 0.015,
@@ -121,6 +121,13 @@
     1,
     1,
   );
+  const keeperTrail = [];
+  for (let i = 0; i < 3; i++) {
+    keeperTrail.push(mesh(new T.CircleGeometry(0.16 - i * 0.025, 12),
+      new T.MeshBasicMaterial({ color: i === 0 ? 0xffd166 : 0xf5a623,
+        transparent: true, opacity: 0.18 - i * 0.045, depthWrite: false }),
+      0, 0, 1.2 - i * 0.02));
+  }
   const beamGeo = new T.BufferGeometry();
   beamGeo.setAttribute(
     "position",
@@ -188,17 +195,55 @@
     );
     ripples.push(m);
   }
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 20; i++) {
     const x = rand() * 120 - 35,
-      h = 2 + rand() * 4;
+      h = 1 + rand() * 1.4;
     const m = mesh(
-      new T.ConeGeometry(2 + rand() * 4, h, 4),
+      new T.ConeGeometry(0.9 + rand() * 1.5, h, 4),
       material(i % 2 ? 0x171c38 : 0x20223d),
       x,
-      -10 + h / 2,
-      -14 - rand() * 22,
+      -5.2 + h / 2,
+      -8 - rand() * 14,
     );
     m.rotation.y = rand() * 3;
+  }
+  // A broad, translucent moon haze and layered mist sit behind the play line.
+  const moonGlow = mesh(new T.CircleGeometry(6.8, 32), new T.MeshBasicMaterial({
+    color: 0x7389c8, transparent: true, opacity: 0.1, depthWrite: false,
+    blending: T.AdditiveBlending,
+  }), 31, 6.4, -27);
+  mesh(new T.CircleGeometry(1.05, 32), new T.MeshBasicMaterial({
+    color: 0xd7dcf2, transparent: true, opacity: 0.88,
+  }), 31, 6.4, -26.8);
+  const mist = [];
+  const mistMaterial = new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { tint: { value: new T.Color(0x8794b5) }, alpha: { value: 0.05 } },
+    vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 uvv;uniform vec3 tint;uniform float alpha;void main(){float d=length((uvv-.5)*2.);float a=pow(max(0.,1.-d),2.)*alpha;gl_FragColor=vec4(tint,a);}`,
+  });
+  for (let i = 0; i < 7; i++) {
+    const puff = mesh(new T.PlaneGeometry(1, 1), mistMaterial.clone(),
+      rand() * 70 - 12, -0.3 + rand() * 6, -13 - rand() * 8);
+    puff.scale.set(4 + rand() * 6, 0.45 + rand() * 0.65, 1);
+    puff.material.uniforms.alpha.value = 0.045 + rand() * 0.025;
+    mist.push({ mesh: puff, speed: 0.08 + rand() * 0.12 });
+  }
+  const motes = [];
+  for (let i = 0; i < 34; i++) {
+    const mote = mesh(new T.IcosahedronGeometry(0.045 + rand() * 0.045, 0),
+      new T.MeshBasicMaterial({ color: i % 4 ? 0x2ec4b6 : 0xffd166,
+        transparent: true, opacity: 0.32 + rand() * 0.45 }),
+      rand() * 78 - 12, rand() * 10 - 1, -5 - rand() * 8);
+    motes.push({ mesh: mote, x: mote.position.x, y: mote.position.y, phase: rand() * 6.28, speed: 0.2 + rand() * 0.25 });
+  }
+  // Water reads as a distant surface through sparse moving moonlit strokes.
+  const waterGlints = [];
+  for (let i = 0; i < 36; i++) {
+    const glint = box(0.35 + rand() * 1.5, 0.018, 0.025,
+      material(i % 4 ? 0x314766 : 0x607392, { transparent: true, opacity: 0.18 + rand() * 0.22, emissive: 0x182942, emissiveIntensity: 0.3 }),
+      rand() * 90 - 15, -2.4 - rand() * 2.2, -3 - rand() * 7);
+    waterGlints.push({ mesh: glint, x: glint.position.x, phase: rand() * 6.28 });
   }
   const starPositions = [];
   for (let i = 0; i < 220; i++)
@@ -268,11 +313,11 @@
   mesh(new T.ConeGeometry(0.95, 0.7, 8), material(0x243b50), 0, 5.5, 0, tower);
   mesh(new T.ConeGeometry(0.05, 0.6, 4), gold, 0, 6.1, 0, tower);
   const beaconBeam = mesh(
-    new T.ConeGeometry(4.5, 25, 32, 1, true),
+    new T.ConeGeometry(3.3, 22, 32, 1, true),
     new T.MeshBasicMaterial({
       color: 0xffc361,
       transparent: true,
-      opacity: 0.085,
+      opacity: 0.04,
       depthWrite: false,
       side: T.DoubleSide,
       blending: T.AdditiveBlending,
@@ -345,6 +390,7 @@
     if (!audio) return;
     const notes = {
       jump: [260, 390],
+      land: [150, 220],
       pickup: [659, 988, 1318],
       fall: [180, 110, 65],
       win: [392, 494, 587, 784, 988],
@@ -376,7 +422,7 @@
     vx: 0,
     vy: 0,
     grounded: true,
-    coyote: 0.12,
+    coyote: 0.14,
     buffer: 0,
     facing: 1,
   };
@@ -422,7 +468,7 @@
   function isLit(x, y) {
     return (
       fuel > 0 &&
-      Math.hypot(x - uniforms.pool.value.x, y - uniforms.pool.value.y) < 3.55
+      Math.hypot(x - uniforms.pool.value.x, y - uniforms.pool.value.y) < 3.65
     );
   }
   function notify(text, duration = 3) {
@@ -444,7 +490,7 @@
       vx: 0,
       vy: 0,
       grounded: true,
-      coyote: 0.12,
+      coyote: 0.14,
       buffer: 0,
       facing: 1,
     });
@@ -483,6 +529,7 @@
     $("secondary").hidden = next === "title";
     $("instructions").hidden = next !== "title";
     $("screen-note").hidden = next !== "title";
+    document.querySelector(".intro-line").hidden = next !== "title";
     const info = {
       title: [
         "A NIGHTFALL PLATFORMER",
@@ -569,12 +616,12 @@
     }
     keys.add(e.code);
     if (state === "playing" && ["Space", "KeyW", "ArrowUp"].includes(e.code))
-      player.buffer = 0.12;
+      player.buffer = 0.14;
   });
   addEventListener("keyup", (e) => {
     keys.delete(e.code);
     if (["Space", "KeyW", "ArrowUp"].includes(e.code) && player.vy > 3)
-      player.vy *= 0.52;
+      player.vy *= 0.48;
   });
   addEventListener("mousemove", (e) => {
     mouse.x = e.clientX;
@@ -605,16 +652,17 @@
     const target = direction * 5.8;
     player.vx += Math.max(-35 * dt, Math.min(35 * dt, target - player.vx));
     if (direction) player.facing = direction;
-    player.coyote = player.grounded ? 0.12 : Math.max(0, player.coyote - dt);
+    player.coyote = player.grounded ? 0.14 : Math.max(0, player.coyote - dt);
     player.buffer = Math.max(0, player.buffer - dt);
     if (player.buffer > 0 && player.coyote > 0) {
-      player.vy = 9.4;
+      player.vy = 9.6;
       player.grounded = false;
       player.coyote = 0;
       player.buffer = 0;
       sound("jump");
     }
     const oldY = player.y;
+    const wasGrounded = player.grounded;
     player.vy -= 24 * dt;
     player.x += player.vx * dt;
     player.y += player.vy * dt;
@@ -632,6 +680,10 @@
           player.y = p.y;
           player.vy = 0;
           player.grounded = true;
+          if (!wasGrounded) {
+            player.landSquash = 0.14;
+            sound("land");
+          }
           break;
         }
       }
@@ -682,6 +734,9 @@
     keeper.position.set(player.x, player.y, 0);
     keeper.rotation.y = player.facing < 0 ? -0.35 : 0.1;
     keeper.rotation.z = state === "playing" ? -player.vx * 0.015 : 0;
+    if (player.landSquash > 0) player.landSquash = Math.max(0, player.landSquash - dt);
+    const squash = player.landSquash ? 1 - Math.sin((player.landSquash / 0.14) * Math.PI) * 0.14 : 1;
+    keeper.scale.set(1 + (1 - squash) * 0.35, squash, 1);
     legs.forEach((l, i) => {
       l.rotation.z = player.grounded
         ? Math.sin(simTime * 15 + i * Math.PI) * Math.abs(player.vx) * 0.065
@@ -693,6 +748,11 @@
     lantern.children[0].material.emissiveIntensity =
       fuel > 0 ? 0.85 + Math.sin(simTime * 11) * 0.1 : 0.15;
     personalHalo.position.set(player.x, player.y + 0.7, 1);
+    keeperTrail.forEach((trail, i) => {
+      trail.position.set(player.x - player.vx * (0.035 + i * 0.035),
+        player.y + 0.65 - i * 0.06, 1.18 - i * 0.025);
+      trail.material.opacity = state === "playing" && !player.grounded ? 0.18 - i * 0.045 : 0.035 - i * 0.008;
+    });
     poolHalo.position.set(uniforms.pool.value.x, uniforms.pool.value.y, -0.4);
     poolHalo.visible = fuel > 0;
     const pos = beamGeo.attributes.position;
@@ -709,6 +769,18 @@
     fireflies.forEach((f) => {
       f.group.position.y = f.y + Math.sin(simTime * 2.2 + f.index) * 0.12;
       f.core.rotation.y = simTime;
+    });
+    mist.forEach(({ mesh: cloud, speed }, i) => {
+      cloud.position.x += dt * speed;
+      if (cloud.position.x > cameraX + 28) cloud.position.x = cameraX - 40 - i * 2;
+    });
+    motes.forEach((m) => {
+      m.mesh.position.x = m.x + Math.sin(simTime * m.speed + m.phase) * 0.7;
+      m.mesh.position.y = m.y + Math.sin(simTime * m.speed * 1.7 + m.phase) * 0.36;
+    });
+    waterGlints.forEach((g) => {
+      g.mesh.position.x = g.x + Math.sin(simTime * 0.45 + g.phase) * 0.18;
+      g.mesh.material.opacity = 0.18 + (0.5 + 0.5 * Math.sin(simTime * 1.5 + g.phase)) * 0.24;
     });
     beaconBeam.rotation.x = Math.sin(simTime * 0.2) * 0.08;
     const dawn = T.MathUtils.smoothstep(player.x, 34, 45);

@@ -68,3 +68,46 @@
   no npm dependency or build step is required to play.
 - Commits pushed after foundation, core loop, visual/QA pass, and final verification.
   No account creation, deployment, publishing, or jam submission performed.
+
+## 2026-12-04 UTC — Session 2 / gameplay feel + atmosphere
+
+### Gameplay changes
+- Tuned coyote time and jump buffering from 120 ms to 140 ms, raised jump
+  impulse slightly, and made early release cut upward velocity more decisively.
+  Added a short landing squash and landing tone; widened effective lantern reach
+  slightly while preserving the ability to unlight the current island.
+- Headless event playtest recorded a 1.88 unit jump apex and 0.70–0.90 s airtime
+  across the crossing. Early release reduced upward speed from 9.20 to 4.42 m/s;
+  edge jump test observed 0.132 s coyote time remaining. The crossing stayed
+  controlled and consistent, so the jump reads tight with forgiving grace.
+- Fuel pacing remained fair: full route completed in 9.72 simulated seconds,
+  all eight fireflies collected, three lives retained, with 95.63 fuel remaining.
+
+### Visual changes
+- Added low-poly distant island silhouettes in the visible camera band, a faint
+  moon and glow, drifting translucent mist, animated teal/gold motes, and subtle
+  moving water glints. Strengthened cool ghost stone/edge readability while
+  preserving warm gold for lit stone.
+- Added a warm keeper halo, short airborne trail, narrowed/dimmed lighthouse
+  beam, and title mid-ground depth. Hid the title tagline on result screens to
+  prevent overlap. Kept the VESPER layout, firefly count, goal, and three lives.
+- Captured separate title-v2, play-v2, crossing-v2, finish-v2, and gameover-v2
+  images at 1024x640; reviewed each at 1024 and 512 px. The mechanic remains
+  legible at both sizes, the keeper stays trackable, and the scene no longer
+  reads as a black void. Review-only 512 px copies remain in artifacts/.
+
+### Verification
+- `tests/browser.cjs` passed against current tree: full 10-island crossing,
+  8/8 pickups, lighthouse, 3 lives and charts; pause, coyote jump, variable
+  release, buffered jump, ghost fall, 3-death game over, retry, portrait resize;
+  zero browser/console errors and zero remote requests.
+- `tests/offline.cjs` passed direct `file://` with browser offline: first rendered
+  frame 3942 ms, 10,000,000-byte JS heap reported at first frame, 134 render
+  calls / 1,794 triangles, working movement and WebAudio, zero HTTP requests and
+  zero errors. Software-rendered startup remains under the 10 s / 50 MB limits.
+- Screenshot review: title, play, crossing, finish, and game-over captures
+  inspected at 1024 and 512 px. The finish shot retains a faint fading pickup
+  notification near the lower center; it does not overlap result controls.
+
+### Next
+- Session 3: add worlds only after this improvement pass, per the session plan.

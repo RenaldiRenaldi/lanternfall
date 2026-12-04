@@ -13,7 +13,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
     args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
   });
   const page = await browser.newPage({
-    viewport: { width: 1280, height: 800 },
+    viewport: { width: 1024, height: 640 },
   });
   const errors = [],
     remote = [];
@@ -50,11 +50,11 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
     await page.mouse.move(p.x, p.y);
   };
   await step();
-  await page.screenshot({ path: "artifacts/title.png" });
+  await page.screenshot({ path: "artifacts/title-v2.png" });
   await page.click("#primary");
   await step(4);
   assert.equal((await snapshot()).state, "playing");
-  await page.screenshot({ path: "artifacts/play.png" });
+  await page.screenshot({ path: "artifacts/play-v2.png" });
   // Pause freezes position, fuel, and the crossing clock.
   await page.keyboard.press("KeyP");
   const paused = await snapshot();
@@ -66,11 +66,18 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   let current = 0,
     jumping = false,
     lastFuel = 100,
-    refills = 0;
+    refills = 0,
+    jumpLog = [],
+    activeJump = null;
   await page.keyboard.down("KeyD");
   for (let frame = 0; frame < 500; frame++) {
     const s = await snapshot();
     if (s.state !== "playing") break;
+    if (!activeJump && jumping) activeJump = { startY: platforms[current].y, apexY: s.player.y, airtime: 0 };
+    if (activeJump) {
+      activeJump.airtime += 0.05;
+      activeJump.apexY = Math.max(activeJump.apexY, s.player.y);
+    }
     if (jumping && s.player.x > platforms[current + 1].x - 0.45)
       await page.keyboard.up("KeyD");
     await aimAt(s.player.x + 5, s.player.y + 0.1);
@@ -91,13 +98,19 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       s.player.x > platforms[current].x + platforms[current].width / 2 + 0.1
     ) {
       current++;
+      if (activeJump) {
+        activeJump.apex = +(activeJump.apexY - activeJump.startY).toFixed(2);
+        activeJump.airtime = +activeJump.airtime.toFixed(2);
+        jumpLog.push(activeJump);
+        activeJump = null;
+      }
       jumping = false;
       await page.keyboard.up("Space");
       await page.keyboard.down("KeyD");
       console.log("Landed on island", current, "fireflies", s.collected);
     }
     await step();
-    if (frame === 30) await page.screenshot({ path: "artifacts/crossing.png" });
+    if (frame === 30) await page.screenshot({ path: "artifacts/crossing-v2.png" });
   }
   const win = await snapshot();
   assert.equal(win.state, "complete");
@@ -105,7 +118,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   assert.equal(win.lives, 3);
   assert.equal(refills, 8);
   assert.equal(await page.locator(".chart.earned").count(), 3);
-  await page.screenshot({ path: "artifacts/finish.png" });
+  await page.screenshot({ path: "artifacts/finish-v2.png" });
   console.log(
     "Full crossing:",
     win.elapsed.toFixed(2),
@@ -128,10 +141,15 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   assert.ok(edge.player.coyote > 0);
   await page.keyboard.down("Space");
   await step(2, 10);
-  assert.ok((await snapshot()).player.vy > 0);
-  console.log("Coyote jump passed");
+  const heldJumpVy = (await snapshot()).player.vy;
+  assert.ok(heldJumpVy > 0);
+  const coyoteRemaining = edge.player.coyote;
+  console.log("Coyote jump passed; window at edge:", coyoteRemaining.toFixed(3), "s");
   // Stop over first island, then buffer another jump shortly before touching down.
   await page.keyboard.up("Space");
+  const releasedJumpVy = (await snapshot()).player.vy;
+  assert.ok(releasedJumpVy < heldJumpVy * 0.6, "early release should shorten the hop");
+  console.log("Variable jump release:", heldJumpVy.toFixed(2), "to", releasedJumpVy.toFixed(2), "m/s");
   let buffered = false,
     bounced = false;
   for (let i = 0; i < 200; i++) {
@@ -174,12 +192,13 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       await step();
     }
   }
-  await page.screenshot({ path: "artifacts/gameover.png" });
+  await page.screenshot({ path: "artifacts/gameover-v2.png" });
   await page.click("#primary");
   await step();
   assert.equal((await snapshot()).lives, 3);
   assert.equal((await snapshot()).fuel > 99, true);
   await page.setViewportSize({ width: 800, height: 1000 });
+  await page.waitForTimeout(50);
   await step();
   assert.deepEqual(
     await page.evaluate(() => ({
@@ -202,6 +221,9 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
         buffer: true,
         gameover: true,
         retry: true,
+        jumpLog,
+        coyoteWindowAtEdge: coyoteRemaining,
+        earlyRelease: { heldVy: heldJumpVy, releasedVy: releasedJumpVy },
         resize: true,
         errors,
         remote,
@@ -213,6 +235,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   console.log(
     "PASS: win, fuel, pause, coyote, buffer, ghost fall, three lives, retry, resize, zero errors/network dependencies",
   );
+  console.log("Jump feel log (apex / airtime):", jumpLog);
   await browser.close();
 })().catch((e) => {
   console.error(e);
