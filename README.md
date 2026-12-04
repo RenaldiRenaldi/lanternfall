@@ -1,32 +1,46 @@
 # LANTERNFALL
 
-A platformer where **light is the path**.
+**LIGHT IS THE PATH.** A side-view, low-poly platformer about carrying a small
+light across a drowned archipelago. Stone exists only inside your lantern’s
+light. Fireflies refill it. Reach the lighthouse.
 
-You are a lighthouse keeper's apprentice crossing a drowned, dark archipelago.
-Your lantern throws a circle of light — stone only solidifies inside it.
-Step outside the light and you fall. Light is fuel: it drains as you shine it,
-and fireflies refill it. Jump, aim the lantern, commit.
+Built from scratch for OpenGame Game Jam #1. Session 1 includes one complete
+level: **VESPER 01 — The drowned shore**.
 
-**OpenGame Game Jam #1 entry** (Platformer). Built during the jam, 5–19 Dec 2026.
-Desktop browser game, mouse + keyboard. Three.js, procedural low-poly, static files only.
+## Play locally
 
-## Play
+Open `index.html` directly in a desktop browser, or run:
 
-- Move: A/D or Arrow keys · Jump: Space / W / Up (coyote time + jump buffering)
-- Aim lantern: mouse · Light drains while shining; fireflies refill it
-- Reach the far lighthouse to finish the level. Collect star-charts. Beat the dawn.
+```sh
+python3 -m http.server 8000
+```
 
-## Worlds
+Then open http://localhost:8000. WebGL is required. All runtime assets are local;
+there are no runtime fetches, fonts, CDNs, audio files, or build dependencies.
 
-1. **VESPER** — the drowned shore (learn the light)
-2. **EMBER** — the burning reef (shadow-walls, wind gusts)
-3. **FAR DAWN** — the last lighthouse (timed dawn runs)
+- **A / D**, **Left / Right**: move.
+- **Space**, **W**, **Up**: jump. Release early for a shorter jump.
+- **Mouse**: aim the lantern. Keep the next landing inside the gold pool.
+- **Esc / P**: pause. Losing window focus also pauses.
 
-## Build
+Three lives per run. Falling restarts the level after confirmation. Fireflies
+restore 24 light; the lantern burns 3.2 light per second. Earn three star charts
+by reaching the beacon, gathering all eight fireflies, and finishing in 35 seconds.
+Audio starts after pressing Start and uses only WebAudio synthesis.
 
-Static files, `index.html` at root. No server, no login, no payments.
-Three.js is vendored locally under `vendor/` — no runtime CDN dependency.
+## Development
+
+Plain HTML, CSS, and JavaScript; Three.js r160.1 is vendored in `vendor/` with its
+MIT license. The classic build supports direct file opening; the original module
+build is also retained as requested. All meshes, effects, and sounds are procedural.
+
+Level authoring: [levels/README.md](levels/README.md). Run
+`python3 tools/pack-levels.py` only after changing JSON content. Physics runs at
+120 Hz with 120 ms coyote time and input buffering. Browser QA uses read-only
+`Lanternfall.snapshot()` / `project()` inspection; no gameplay cheat interface.
+
+See [BUILD-LOG.md](BUILD-LOG.md) for verification and remaining work.
 
 ## License
 
-MIT — see LICENSE.
+Original game code: MIT, see LICENSE. Three.js: MIT, see vendor/THREE-LICENSE.txt.

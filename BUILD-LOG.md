@@ -20,3 +20,10 @@
 - Added fuel drain/refills, three lives, restart/game over, pause, completion time/firefly/star-chart results.
 - WebAudio-only hum, jump/pickup/fall/win sounds; audio starts on user input.
 - Syntax check passed. Browser play verification next.
+
+## Session 1 / first full browser crossing
+- Served locally and played the complete level in headless Chromium with real keyboard/mouse events and controlled animation timestamps (no player state writes).
+- Crossed all nine gaps, collected all eight fireflies, observed eight fuel increases, reached the lighthouse with three lives and three charts (9.72 simulated seconds).
+- No page/console errors. Viewed title, play, and finish screenshots personally.
+- Lowered background mountains for path readability and framed lighthouse on the title screen. Strengthened dawn palette at the goal after reviewing the finish image.
+- Added repeatable browser QA script and level-format documentation. Checking edge cases and direct-file mode next.
