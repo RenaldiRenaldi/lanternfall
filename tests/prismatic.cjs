@@ -47,6 +47,12 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
     assert.equal((await snap()).lanternColor, expected);
     await step();
     assert.equal(await page.locator('#lantern-color').textContent(), expected.toUpperCase());
+    const light = (await snap()).light;
+    const hue = { gold: 0xffc928, teal: 0x00edc2, rose: 0xff4387 }[expected];
+    assert.deepEqual([light.beamTint, light.sourceTint, light.rimTint], [hue, hue, hue],
+      'first rendered frame after Q must update beam, source and rim together');
+    light.beamOrigin.forEach((v, i) => assert.ok(Math.abs(v-light.lanternPosition[i]) < .00001,
+      'cone must start at actual transformed lantern, including keeper lean and scale'));
     await step(10);
     assert.equal((await snap()).lanternColor, expected, 'cooldown input must never queue');
     initial = await snap();
@@ -96,7 +102,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
   assert.equal(supported.player.grounded,true);
   assert.equal(supported.solid[2],true);
   await aimAtWorld(platforms[2].x+.9,platforms[2].y-.35);
-  await capture('beam-play-ember-gold');
+  await capture('keeper-beam-play-ember-gold');
   await aim(supported.player.x+5,supported.player.y+.1);
   await select('teal');
   const wrong = await snap();
@@ -136,7 +142,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
     }
     throw Error('Colour crossing failed');
   };
-  const captureScreenshot = color => capture(`beam-play-ember-${color}`);
+  const captureScreenshot = color => capture(`keeper-beam-play-ember-${color}`);
   await crossWithSwitch(2,'teal',true);
   await crossWithSwitch(3,'rose',true);
   // Final ANY platform must accept rose.
@@ -148,14 +154,14 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
   const win=await snap();
   assert.equal(win.state,'complete'); assert.equal(win.collected,4); assert.equal(win.lives,2);
   await page.keyboard.up('KeyD');
-  await capture('beam-ember-finish');
+  await capture('keeper-beam-ember-finish');
   // Verify packed ordering and the default level after returning to a fresh URL.
   await page.goto(base); await page.waitForFunction(()=>window.Lanternfall); await step();
   // Read-only level ordering and default-colour checks.
   assert.deepEqual(await page.evaluate(()=>LANTERN_LEVELS.map(l=>l.id)),['vesper-01','ember01']);
   assert.ok(await page.evaluate(()=>LANTERN_LEVELS[0].platforms.every(p=>!p.color || p.color==='any')));
   assert.deepEqual(errors,[]); assert.deepEqual(remote,[]);
-  fs.writeFileSync('artifacts/prismatic-qa.json',JSON.stringify({qCycle:true,cooldownIgnored:true,noSwitchCost:true,
+  fs.writeFileSync('artifacts/keeper-beam-prismatic-qa.json',JSON.stringify({qCycle:true,cooldownIgnored:true,noSwitchCost:true,
     lockedWrong:locked, matching:supported,wrong,falling,win,errors,remote},null,2));
   console.log('PASS: Q cycle, numeric selection, cooldown/no queue/no cost, HUD, locked pickup, same-stone ghost fall, full EMBER crossing',win.render);
   await browser.close();

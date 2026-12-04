@@ -51,11 +51,11 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
     await page.mouse.move(p.x, p.y);
   };
   await step();
-  await capture("beam-title");
+  await capture("keeper-beam-title");
   await page.click("#primary");
   await step(4);
   assert.equal((await snapshot()).state, "playing");
-  await capture("beam-play-gold");
+  await capture("keeper-beam-play-gold");
   // Pause freezes position, fuel, and the crossing clock.
   await page.keyboard.press("KeyP");
   const paused = await snapshot();
@@ -118,7 +118,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   assert.equal(win.lives, 3);
   assert.equal(refills, 8);
   assert.equal(await page.locator(".chart.earned").count(), 3);
-  await capture("beam-finish");
+  await capture("keeper-beam-finish");
   console.log(
     "Full crossing:",
     win.elapsed.toFixed(2),
@@ -202,7 +202,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       await step();
     }
   }
-  await capture("beam-gameover");
+  await capture("keeper-beam-gameover");
   await page.click("#primary");
   await step();
   assert.equal((await snapshot()).lives, 3);
@@ -217,11 +217,11 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
     })),
     { w: 800, h: 1000 },
   );
-  await page.screenshot({ path: "artifacts/beam-portrait.png" });
+  await page.screenshot({ path: "artifacts/keeper-beam-portrait.png" });
   assert.deepEqual(errors, []);
   assert.deepEqual(remote, []);
   fs.writeFileSync(
-    "artifacts/qa-results.json",
+    "artifacts/keeper-beam-vesper-qa.json",
     JSON.stringify(
       {
         url,

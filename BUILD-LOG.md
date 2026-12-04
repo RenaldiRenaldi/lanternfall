@@ -235,3 +235,20 @@ then run `node tests/browser.cjs`, `node tests/prismatic.cjs`, and
   renderer counts, with the small increase attributable to visible keeper geometry.
 - `node -c game.js` and `git diff --check` pass. Screenshot artifacts are stored
   under `artifacts/beam-*.png`; the existing v2/prismatic screenshots remain.
+
+## Dark keeper + lantern source — 2026-12-04 (implementation checkpoint)
+
+- Studied the supplied concept and both existing EMBER teal/rose captures first.
+  Kept the enlarged apprentice geometry; replaced cloth/hood/boots with controlled
+  black/navy shading and a subtle active-colour edge. No bright body fill.
+- Replaced the tapered-UV triangles with one analytic soft cone on a quad:
+  angular feathering, longitudinal falloff and a bright near-source core.
+  Its origin follows the actual lantern world transform (scale/lean/facing).
+  Added one procedural source halo with a hot core. No textures, passes or network.
+- Shared drawing applies to title, VESPER, EMBER and outcome keeper poses.
+  Platform/pool tint, ghost patterns, lighthouse, HUD, layouts and physics retained.
+- First VESPER regression PASS: 8/8 pickups, three lives, 9.72 simulated seconds,
+  pause/jumps/ghost fall/game-over/retry/resize; zero errors or remote requests.
+  Native title/play captures inspected: dark silhouette and soft source light.
+- QA captures now use keeper-beam prefixes to preserve earlier image evidence.
+  Added first-render colour/anchor assertions; full final verification follows.

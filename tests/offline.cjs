@@ -47,7 +47,8 @@ const assert = require("node:assert/strict");
     jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
     renderer: Lanternfall.snapshot().render,
   }));
-  await page.screenshot({ path: "artifacts/offline-title.png" });
+  assert.ok(firstFrameMemory.jsHeapBytes < 50 * 1024 * 1024, "first-frame JS heap must remain below 50 MB");
+  await page.screenshot({ path: "artifacts/keeper-beam-offline-title.png" });
   await page.click("#primary");
   await page.waitForTimeout(200);
   await page.keyboard.down("KeyD");
@@ -85,7 +86,7 @@ const assert = require("node:assert/strict");
   assert.equal((await page.evaluate(() => Lanternfall.snapshot())).lanternColor, "teal");
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.waitForTimeout(100);
-  await page.screenshot({ path: "artifacts/offline-1080p.png" });
+  await page.screenshot({ path: "artifacts/keeper-beam-offline-1080p.png" });
   assert.deepEqual(errors, []);
   assert.deepEqual(requests, []);
   console.log(

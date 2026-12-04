@@ -176,43 +176,65 @@
         transparent: true, opacity: 0.18 - i * 0.045, depthWrite: false }),
       0, 0, 1.2 - i * 0.02));
   }
-  const beamGeo = new T.BufferGeometry();
-  beamGeo.setAttribute(
-    "position",
-    new T.BufferAttribute(new Float32Array(18), 3),
-  );
-  beamGeo.setAttribute("uv", new T.Float32BufferAttribute([
-    .5, 0,  0, 1,  .5, 1,
-    .5, 0,  .5, 1,  1, 1,
-  ], 2));
-  const beam = mesh(
-    beamGeo,
-    new T.ShaderMaterial({
-      transparent: true, depthWrite: false, side: T.DoubleSide,
-      blending: T.AdditiveBlending,
-      uniforms: { tint: { value: new T.Color(palette.gold) } },
-      vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec2 uvv;uniform vec3 tint;void main(){
-        float edge=smoothstep(0.,.42,uvv.x)*(1.-smoothstep(.58,1.,uvv.x));
-        float endFade=1.-smoothstep(.74,1.,uvv.y);
-        float core=.9+.1*(1.-abs(uvv.x-.5)*2.);
-        float alpha=edge*(.45+.25*endFade)*core;
-        gl_FragColor=vec4(tint*1.25,alpha);
+  // One quad, with analytic angular/longitudinal falloff: no hard triangle edge.
+  const beamGeo = new T.PlaneGeometry(1, 1);
+  const beam = mesh(beamGeo, new T.ShaderMaterial({
+    transparent: true, depthWrite: false, side: T.DoubleSide,
+    blending: T.AdditiveBlending,
+    uniforms: { tint: { value: new T.Color(palette.gold) } },
+    vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 uvv;uniform vec3 tint;void main(){
+      float along=uvv.y;
+      float spread=.025+.975*along;
+      float radial=abs(uvv.x-.5)*2./spread;
+      float feather=exp(-radial*radial*3.5)*(1.-smoothstep(.65,1.,radial));
+      float endFade=1.-smoothstep(.32,1.,along);
+      float density=(.64*exp(-along*2.2)+.14)*endFade;
+      gl_FragColor=vec4(tint*1.3,feather*density);
+      #include <colorspace_fragment>
+    }`,
+  }));
+  const lanternWorld = new T.Vector3();
+  const sourceGlow = mesh(new T.PlaneGeometry(2.3, 2.3), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    uniforms: { tint: { value: new T.Color(palette.gold) } },
+    vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 uvv;uniform vec3 tint;void main(){
+      float d=length(uvv-.5)*2.;
+      float halo=exp(-d*d*7.)*(1.-smoothstep(.65,1.,d))*.52;
+      float core=exp(-d*d*270.);
+      gl_FragColor=vec4(mix(tint,vec3(1.,.97,.85),core),halo+core*.9);
+      #include <colorspace_fragment>
+    }`,
+  }));
+  // Controlled black/navy cloth with a thin hue rim; bright scene lights cannot
+  // turn the coat into a saturated body. The same material works on every screen.
+  const keeperTint = { value: new T.Color(palette.gold) };
+  function cloth(base) {
+    return new T.ShaderMaterial({
+      uniforms: { tint: keeperTint, base: { value: new T.Color(base) } },
+      vertexShader: `varying vec3 n;varying vec3 eye;void main(){
+        vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);
+        eye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
+      fragmentShader: `uniform vec3 tint;uniform vec3 base;varying vec3 n;varying vec3 eye;
+        void main(){float rim=pow(1.-abs(dot(normalize(n),normalize(eye))),5.);
+        float lanternEdge=smoothstep(-.1,.9,normalize(n).x);
+        gl_FragColor=vec4(base*(.7+.3*max(0.,normalize(n).y))+tint*(rim*.17+lanternEdge*.018),1.);
         #include <colorspace_fragment>
       }`,
-    }),
-  );
+    });
+  }
   // Keeper: oversized hood, weatherproof coat, boots, and a carried lantern.
   const keeper = new T.Group();
   scene.add(keeper);
-  const coat = material(0x243765),
+  const coat = cloth(0x080d1c),
     gold = material(0xffffb7, { emissive: 0xffb522, emissiveIntensity: 0.9 }),
-    dark = material(0x162039),
-    skin = material(0xeac19a);
+    dark = cloth(0x030611),
+    skin = cloth(0x141a28);
   mesh(new T.ConeGeometry(0.37, 0.85, 6), coat, 0, 0.7, 0, keeper);
   mesh(
     new T.IcosahedronGeometry(0.3, 0),
-    material(0x355967),
+    cloth(0x070b18),
     0,
     1.3,
     0,
@@ -224,7 +246,7 @@
     box(0.17, 0.38, 0.22, dark, 0.16, 0.2, 0, keeper),
   ];
   const arm = box(0.5, 0.13, 0.15, coat, 0.35, 0.95, 0.06, keeper);
-  const coatAccent = material(palette.gold, { emissive: palette.gold, emissiveIntensity: 0.55 });
+  const coatAccent = cloth(0x101627);
   box(0.3, 0.08, 0.2, coatAccent, 0, 0.78, 0.23, keeper);
   const lantern = new T.Group();
   keeper.add(lantern);
@@ -834,10 +856,10 @@
     beam.material.uniforms.tint.value.set(palette[lanternColor]);
     haloMat.uniforms.gold.value.set(palette[lanternColor]);
     personalHalo.material.uniforms.gold.value.copy(haloMat.uniforms.gold.value);
-    lanternMaterial.color.set(palette[lanternColor]);
+    keeperTint.value.set(palette[lanternColor]);
+    lanternMaterial.color.set(0xfff5db).lerp(keeperTint.value, .25);
     lanternMaterial.emissive.set(palette[lanternColor]);
-    coatAccent.color.set(palette[lanternColor]);
-    coatAccent.emissive.set(palette[lanternColor]);
+    sourceGlow.material.uniforms.tint.value.copy(keeperTint.value);
     keeperTrail.forEach((t) => t.material.color.set(palette[lanternColor]));
     signs.forEach((s) => {
       s.sprite.visible = state === "playing" || state === "paused";
@@ -896,22 +918,29 @@
     });
     poolHalo.position.set(uniforms.pool.value.x, uniforms.pool.value.y, -0.4);
     poolHalo.visible = fuel > 0 || outcomePose;
+    // Use the carried lantern after keeper scale, lean and facing are applied.
+    keeper.updateMatrixWorld(true);
+    lantern.getWorldPosition(lanternWorld);
+    sourceGlow.position.copy(lanternWorld);
+    sourceGlow.position.z += .2;
+    warm.position.copy(lanternWorld);
+    warm.position.z += 1.3;
     const pos = beamGeo.attributes.position;
-    const startX = displayX + 0.5,
-      startY = displayY + 0.9,
-      px = uniforms.pool.value.x,
-      py = uniforms.pool.value.y;
-    const leftX = px - aim.y * 2.8, leftY = py + aim.x * 2.8;
-    const rightX = px + aim.y * 2.8, rightY = py - aim.x * 2.8;
-    pos.setXYZ(0, startX, startY, 0.1);
-    pos.setXYZ(1, leftX, leftY, -0.2);
-    pos.setXYZ(2, px, py, -0.2);
-    pos.setXYZ(3, startX, startY, 0.1);
-    pos.setXYZ(4, px, py, -0.2);
-    pos.setXYZ(5, rightX, rightY, -0.2);
+    const dx = uniforms.pool.value.x - lanternWorld.x;
+    const dy = uniforms.pool.value.y - lanternWorld.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length, uy = dy / length;
+    const reach = length + 2.4, width = 3.8;
+    // PlaneGeometry vertex order: upper-left, upper-right, lower-left, lower-right.
+    for (let i = 0; i < 4; i++) {
+      const far = i < 2, side = i % 2 ? 1 : -1;
+      pos.setXYZ(i, lanternWorld.x + (far ? ux * reach : 0) - uy * width * side,
+        lanternWorld.y + (far ? uy * reach : 0) + ux * width * side,
+        far ? -.25 : lanternWorld.z);
+    }
     pos.needsUpdate = true;
     beamGeo.computeBoundingSphere();
-    beam.visible = fuel > 0 || outcomePose;
+    beam.visible = sourceGlow.visible = fuel > 0 || outcomePose;
     fireflies.forEach((f) => {
       f.group.position.y = f.y + Math.sin(simTime * 2.2 + f.index) * 0.12;
       f.core.rotation.y = simTime;
@@ -994,6 +1023,13 @@
       lit: platforms.map((p) => isLit(p.x, p.y)),
       pool: { x: uniforms.pool.value.x, y: uniforms.pool.value.y },
       camera: { x: cameraX, y: cameraY },
+      light: {
+        beamTint: beam.material.uniforms.tint.value.getHex(),
+        sourceTint: sourceGlow.material.uniforms.tint.value.getHex(),
+        rimTint: keeperTint.value.getHex(),
+        lanternPosition: lanternWorld.toArray(),
+        beamOrigin: Array.from(beamGeo.attributes.position.array.slice(6, 9)),
+      },
       render: {
         calls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
