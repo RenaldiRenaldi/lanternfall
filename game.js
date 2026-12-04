@@ -871,7 +871,7 @@
     const titlePlatform = title ? level.platforms.reduce((best, p) =>
       Math.abs(p.x - (cameraX + 4)) < Math.abs(best.x - (cameraX + 4)) ? p : best,
     level.platforms[0]) : null;
-    const displayX = title ? titlePlatform.x : outcomePose ? level.spawn.x : player.x;
+    const displayX = title ? titlePlatform.x : outcomePose ? level.spawn.x : state === "complete" ? player.x - 2 : player.x;
     const displayY = title ? titlePlatform.y : outcomePose ? level.spawn.y : player.y;
     const resultScreen = ["dead", "gameover", "complete"].includes(state);
     const tx = title ? 34 : resultScreen
@@ -889,7 +889,7 @@
       aim.set(0.98, -0.18).normalize();
       uniforms.pool.value.set(displayX + aim.x * 2.8, displayY + 0.9 + aim.y * 2.8);
       uniforms.power.value = 1;
-    } else if (outcomePose) {
+    } else if (outcomePose || state === "complete") {
       aim.set(player.facing, -0.25).normalize();
       uniforms.pool.value.set(displayX + aim.x * 2.8, displayY + 0.9 + aim.y * 2.8);
       uniforms.power.value = 1;
@@ -1028,7 +1028,8 @@
         sourceTint: sourceGlow.material.uniforms.tint.value.getHex(),
         rimTint: keeperTint.value.getHex(),
         lanternPosition: lanternWorld.toArray(),
-        beamOrigin: Array.from(beamGeo.attributes.position.array.slice(6, 9)),
+        beamOrigin: [0, 1, 2].map((i) => (beamGeo.attributes.position.array[6+i] +
+          beamGeo.attributes.position.array[9+i]) / 2),
       },
       render: {
         calls: renderer.info.render.calls,

@@ -1,0 +1,417 @@
+{
+  "qCycle": true,
+  "cooldownIgnored": true,
+  "noSwitchCost": true,
+  "lockedWrong": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "gold",
+    "switchCooldown": 0,
+    "solid": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": false,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 5.509999999999992,
+      "y": 0.5,
+      "vx": 0,
+      "vy": 0,
+      "grounded": true,
+      "coyote": 0.14,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 89.7599999999984,
+    "elapsed": 3.1999999999999913,
+    "collected": 0,
+    "lives": 3,
+    "lit": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 8.269646166804751,
+      "y": 0.9263408039108763
+    },
+    "camera": {
+      "x": 9.311431416509832,
+      "y": 2.0744280520010996
+    },
+    "light": {
+      "beamTint": 16763176,
+      "sourceTint": 16763176,
+      "rimTint": 16763176,
+      "lanternPosition": [
+        6.299078929079988,
+        1.537,
+        0.04344057644607573
+      ],
+      "beamOrigin": [
+        6.299078941345215,
+        1.537000060081482,
+        0.043440576642751694
+      ]
+    },
+    "render": {
+      "calls": 124,
+      "triangles": 1820
+    }
+  },
+  "matching": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "gold",
+    "switchCooldown": 0,
+    "solid": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 9.859999999999985,
+      "y": 1.1,
+      "vx": 0,
+      "vy": 0,
+      "grounded": true,
+      "coyote": 0.14,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 98.66666666666646,
+    "elapsed": 4.950000000000036,
+    "collected": 2,
+    "lives": 3,
+    "lit": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 12.623999554064655,
+      "y": 1.5524438972259418
+    },
+    "camera": {
+      "x": 13.508145120692301,
+      "y": 2.271642109975817
+    },
+    "light": {
+      "beamTint": 16763176,
+      "sourceTint": 16763176,
+      "rimTint": 16763176,
+      "lanternPosition": [
+        10.64907892907998,
+        2.137,
+        0.04344057644607573
+      ],
+      "beamOrigin": [
+        10.649078845977783,
+        2.1369999647140503,
+        0.043440576642751694
+      ]
+    },
+    "render": {
+      "calls": 135,
+      "triangles": 2038
+    }
+  },
+  "wrong": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "teal",
+    "switchCooldown": 0.44999999999999984,
+    "solid": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 9.859999999999985,
+      "y": 1.0650000000000002,
+      "vx": 0,
+      "vy": -1.2,
+      "grounded": false,
+      "coyote": 0.09833333333333336,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 98.34666666666641,
+    "elapsed": 5.050000000000041,
+    "collected": 2,
+    "lives": 3,
+    "lit": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 12.628643171548774,
+      "y": 1.5471304167132236
+    },
+    "camera": {
+      "x": 13.624144621104595,
+      "y": 2.24085739487282
+    },
+    "light": {
+      "beamTint": 60866,
+      "sourceTint": 60866,
+      "rimTint": 60866,
+      "lanternPosition": [
+        10.64907892907998,
+        2.1020000000000003,
+        0.04344057644607573
+      ],
+      "beamOrigin": [
+        10.649078845977783,
+        2.1019999980926514,
+        0.043440576642751694
+      ]
+    },
+    "render": {
+      "calls": 134,
+      "triangles": 1932
+    }
+  },
+  "falling": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "teal",
+    "switchCooldown": 0.14999999999999927,
+    "solid": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 9.859999999999985,
+      "y": -0.4050000000000003,
+      "vx": 0,
+      "vy": -8.400000000000002,
+      "grounded": false,
+      "coyote": 0,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 97.38666666666626,
+    "elapsed": 5.350000000000056,
+    "collected": 2,
+    "lives": 3,
+    "lit": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 12.649436279622641,
+      "y": 0.7379922672121739
+    },
+    "camera": {
+      "x": 13.788961725028333,
+      "y": 1.9871553968883247
+    },
+    "light": {
+      "beamTint": 60866,
+      "sourceTint": 60866,
+      "rimTint": 60866,
+      "lanternPosition": [
+        10.64907892907998,
+        0.6319999999999997,
+        0.04344057644607573
+      ],
+      "beamOrigin": [
+        10.649078845977783,
+        0.6319999694824219,
+        0.043440576642751694
+      ]
+    },
+    "render": {
+      "calls": 134,
+      "triangles": 1932
+    }
+  },
+  "win": {
+    "state": "complete",
+    "level": "ember01",
+    "lanternColor": "rose",
+    "switchCooldown": 0,
+    "solid": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": false
+      }
+    ],
+    "player": {
+      "x": 24.64999999999984,
+      "y": 0.5,
+      "vx": 0,
+      "vy": 0,
+      "grounded": true,
+      "coyote": 0,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0.09000000000000001
+    },
+    "fuel": 94.98666666666588,
+    "elapsed": 7.058333333333474,
+    "collected": 4,
+    "lives": 2,
+    "lit": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "pool": {
+      "x": 25.36639900040677,
+      "y": 0.7209002498982676
+    },
+    "camera": {
+      "x": 16.287461506155804,
+      "y": 1.975
+    },
+    "light": {
+      "beamTint": 16728967,
+      "sourceTint": 16728967,
+      "rimTint": 16728967,
+      "lanternPosition": [
+        23.46719215854613,
+        1.4061973397579268,
+        0.040619844786311865
+      ],
+      "beamOrigin": [
+        23.467191696166992,
+        1.406197428703308,
+        0.04061984643340111
+      ]
+    },
+    "render": {
+      "calls": 119,
+      "triangles": 1758
+    }
+  },
+  "errors": [],
+  "remote": []
+}

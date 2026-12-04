@@ -1,0 +1,35 @@
+{
+  "offlineFirstRenderedFrameMs": 2584,
+  "firstFrameMemory": {
+    "jsHeapBytes": 10000000,
+    "renderer": {
+      "calls": 149,
+      "triangles": 2032
+    }
+  },
+  "realTimeMovement": {
+    "x": 0.6270833333333333,
+    "y": 0.7182000000000002,
+    "vx": 3.5,
+    "vy": 1.6320000000000001,
+    "grounded": false,
+    "coyote": 0,
+    "buffer": 0,
+    "facing": 1
+  },
+  "offlineColorSwitching": true,
+  "emberRenderer": {
+    "calls": 103,
+    "triangles": 1380
+  },
+  "webAudio": {
+    "state": "running",
+    "oscillators": 3
+  },
+  "errors": [],
+  "networkRequests": [],
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  }
+}

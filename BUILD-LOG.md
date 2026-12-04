@@ -252,3 +252,50 @@ then run `node tests/browser.cjs`, `node tests/prismatic.cjs`, and
   Native title/play captures inspected: dark silhouette and soft source light.
 - QA captures now use keeper-beam prefixes to preserve earlier image evidence.
   Added first-render colour/anchor assertions; full final verification follows.
+
+### Final keeper/beam verification and visual review
+
+- Title: enlarged keeper is a black/deep-navy silhouette with a small gold rim;
+  carried lantern has a hot core and halo and emits a soft warm cone. The distant
+  pale, narrow lighthouse sweep is retained and remains a separate source.
+- VESPER play: same dark keeper and warm source/cone; vivid lit islands, fireflies,
+  HUD, dim ghosts, and the existing whole-scene brightness are retained.
+- EMBER play: separate gold/teal/rose matching-platform captures show dark cloth,
+  thin hue edges, bright lantern cores, feathered coloured cones, and matching
+  platform/pool tints. Gold diamonds, teal dotted rings and rose dashed X marks
+  remain visible on dim ghosts. Q updates beam/source/rim on the first render.
+- Finish: review caught the lantern behind the lighthouse. Moved the completion
+  display pose two world units left and gave it a presentation aim; simulation
+  position, win condition and level data are unchanged. Keeper and both sources
+  are now visible. Game-over keeps the existing readable spawn presentation pose
+  with the same dark cloth, rim, hot lantern and soft cone.
+- Personally opened all seven requested compositions at native 1024x640 and their
+  512x320 review copies. The keeper reads dark at 512px in all three colours;
+  the lantern core anchors the soft light, colour is clear from light + rim + HUD,
+  lit/ghost contrast stays obvious, and the lighthouse is distinct. No new
+  scene-wide washout; fine tutorial/footer text remains small at review size.
+  Also captured EMBER finish, offline title/1080p and portrait evidence.
+- Final `tests/browser.cjs`: PASS, VESPER 8/8 fireflies, 3/3 charts, 3 lives,
+  9.72 simulated seconds; pause, coyote/variable/buffer jumps, ghost fall,
+  three-life game-over, retry and resize. Zero console/page errors or remote calls.
+- `tests/prismatic.cjs`: PASS, Q order, numeric selection, 0.5s cooldown/no queue,
+  no switch cost, locked pickups, wrong-colour fall, EMBER finish with 4/4 pickups.
+  Extended QA checks actual first-render beam/source/rim colours and lantern
+  origin alignment. Zero console/page errors and zero remote requests.
+- `tests/offline.cjs`: PASS, direct file:// with networking disabled, colour
+  switching in both levels, movement/jumping and audio. First frame 2,584 ms;
+  browser-reported first-frame JS heap 10,000,000 bytes (coarse Chromium reading).
+  Zero HTTP requests and zero errors. The <10s and <50MB heap gates are asserted.
+  Local runtime HTML/CSS/JS/packed-level/Three payload: 720,856 bytes (<1MB).
+- Render counts: title 149 calls / 2,032 triangles (previously 148 / 2,030);
+  VESPER finish 118 / 1,778; sampled EMBER matching play 135 / 2,038 and finish
+  119 / 1,758. Offline EMBER initial play 103 / 1,380. All stay in the same
+  order of magnitude. Added only one two-triangle source halo; no post-processing,
+  extra render passes, runtime requests, or additional textures. These are
+  software WebGL counts/startup measurements, not a hardware FPS claim.
+- `node -c game.js` and `git diff --check` pass. Second source review confirms
+  collision, movement/jump/fuel/cooldown functions, level layouts, lighthouse,
+  signs, platform/ghost shaders, and HUD implementation are unchanged from a345ab7.
+- Evidence: artifacts/keeper-beam-*.png (including *-512-review.png),
+  keeper-beam-vesper-qa.json, keeper-beam-prismatic-qa.json and
+  keeper-beam-offline-qa.json. Earlier beam/v2/prismatic images are preserved.
