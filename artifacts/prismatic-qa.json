@@ -1,0 +1,342 @@
+{
+  "qCycle": true,
+  "cooldownIgnored": true,
+  "noSwitchCost": true,
+  "lockedWrong": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "gold",
+    "switchCooldown": 0,
+    "solid": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": false,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 5.509999999999992,
+      "y": 0.5,
+      "vx": 0,
+      "vy": 0,
+      "grounded": true,
+      "coyote": 0.14,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 89.7599999999984,
+    "elapsed": 3.1999999999999913,
+    "collected": 0,
+    "lives": 3,
+    "lit": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 8.269646166804751,
+      "y": 0.9263408039108763
+    },
+    "camera": {
+      "x": 9.311431416509832,
+      "y": 2.0744280520010996
+    },
+    "render": {
+      "calls": 123,
+      "triangles": 1806
+    }
+  },
+  "matching": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "gold",
+    "switchCooldown": 0,
+    "solid": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 9.859999999999985,
+      "y": 1.1,
+      "vx": 0,
+      "vy": 0,
+      "grounded": true,
+      "coyote": 0.14,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 98.66666666666646,
+    "elapsed": 4.950000000000036,
+    "collected": 2,
+    "lives": 3,
+    "lit": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 12.623999554064655,
+      "y": 1.5524438972259418
+    },
+    "camera": {
+      "x": 13.508145120692301,
+      "y": 2.271642109975817
+    },
+    "render": {
+      "calls": 134,
+      "triangles": 2024
+    }
+  },
+  "wrong": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "teal",
+    "switchCooldown": 0.44999999999999984,
+    "solid": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 9.859999999999985,
+      "y": 1.0650000000000002,
+      "vx": 0,
+      "vy": -1.2,
+      "grounded": false,
+      "coyote": 0.09833333333333336,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 98.50666666666643,
+    "elapsed": 5.000000000000038,
+    "collected": 2,
+    "lives": 3,
+    "lit": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 12.62743363161016,
+      "y": 1.5391935948897393
+    },
+    "camera": {
+      "x": 13.571925589690244,
+      "y": 2.253716011673971
+    },
+    "render": {
+      "calls": 134,
+      "triangles": 1930
+    }
+  },
+  "falling": {
+    "state": "playing",
+    "level": "ember01",
+    "lanternColor": "teal",
+    "switchCooldown": 0.14999999999999927,
+    "solid": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": false,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": true
+      }
+    ],
+    "player": {
+      "x": 9.859999999999985,
+      "y": -0.4050000000000003,
+      "vx": 0,
+      "vy": -8.400000000000002,
+      "grounded": false,
+      "coyote": 0,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 97.54666666666628,
+    "elapsed": 5.300000000000053,
+    "collected": 2,
+    "lives": 3,
+    "lit": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "pool": {
+      "x": 12.650664815463955,
+      "y": 0.723451062005514
+    },
+    "camera": {
+      "x": 13.77323365501467,
+      "y": 1.991028337842028
+    },
+    "render": {
+      "calls": 133,
+      "triangles": 1918
+    }
+  },
+  "win": {
+    "state": "complete",
+    "level": "ember01",
+    "lanternColor": "rose",
+    "switchCooldown": 0,
+    "solid": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": false
+      }
+    ],
+    "player": {
+      "x": 24.64999999999984,
+      "y": 0.5,
+      "vx": 0,
+      "vy": 0,
+      "grounded": true,
+      "coyote": 0,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0.09000000000000001
+    },
+    "fuel": 95.14666666666591,
+    "elapsed": 6.958333333333469,
+    "collected": 4,
+    "lives": 2,
+    "lit": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "pool": {
+      "x": 27.410258583238676,
+      "y": 0.9299228215959336
+    },
+    "camera": {
+      "x": 28.111889700264133,
+      "y": 2.3263969452755475
+    },
+    "render": {
+      "calls": 117,
+      "triangles": 1682
+    }
+  },
+  "errors": [],
+  "remote": []
+}

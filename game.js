@@ -429,7 +429,7 @@
   const nextButton = document.createElement("button");
   nextButton.id = "next-level"; nextButton.className = "secondary"; nextButton.hidden = true;
   nextButton.textContent = "Next: EMBER 01 →";
-  $("secondary").after(nextButton);
+  $("primary").after(nextButton);
   nextButton.onclick = () => {
     if (state === "complete") sessionStorage.setItem("lanternfall-next-lives", String(lives));
     const url = new URL(location.href); url.searchParams.set("level", "ember01"); location.href = url.href;
@@ -803,13 +803,13 @@
     uniforms.clock.value = simTime;
     uniforms.activeMode.value = colors.indexOf(lanternColor) + 1;
     uniforms.tint.value.set(palette[lanternColor]);
-    warm.color.set(palette[lanternColor]);
-    beam.material.color.set(palette[lanternColor]);
+    warm.color.set(lanternColor === "gold" ? 0xffbd58 : palette[lanternColor]);
+    beam.material.color.set(lanternColor === "gold" ? 0xffc45c : palette[lanternColor]);
     haloMat.uniforms.gold.value.set(lanternColor === "gold" ? 0xf5a623 : palette[lanternColor]);
     personalHalo.material.uniforms.gold.value.copy(haloMat.uniforms.gold.value);
     lanternMaterial.color.set(palette[lanternColor]);
     lanternMaterial.emissive.set(lanternColor === "gold" ? 0xffa622 : palette[lanternColor]);
-    keeperTrail.forEach((t) => t.material.color.set(palette[lanternColor]));
+    keeperTrail.forEach((t, i) => t.material.color.set(lanternColor === "gold" ? (i === 0 ? 0xffd166 : 0xf5a623) : palette[lanternColor]));
     signs.forEach((s) => { s.visible = state !== "title"; });
     const title = state === "title";
     const tx = title ? 34 : Math.max(3.5, Math.min(40, player.x + 4)),
@@ -868,9 +868,9 @@
       f.lock.visible = locked;
       f.core.material.emissiveIntensity = locked ? .15 : 2;
       f.core.material.color.set(f.color && f.color !== "any" ? palette[f.color] : 0x72ffe0);
-      f.core.material.emissive.copy(f.core.material.color);
+      f.core.material.emissive.set(f.color && f.color !== "any" ? palette[f.color] : 0x2ec4b6);
       f.glow.visible = !locked;
-      f.glow.material.uniforms.gold.value.copy(f.core.material.color);
+      f.glow.material.uniforms.gold.value.copy(f.core.material.emissive);
     });
     mist.forEach(({ mesh: cloud, speed }, i) => {
       cloud.position.x += dt * speed;

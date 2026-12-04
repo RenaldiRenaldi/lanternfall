@@ -378,3 +378,5 @@ h1 span {
 #lantern-color[data-color="teal"]::before { border-bottom-style: dotted; opacity: .8; }
 #lantern-color[data-color="rose"]::before { border-bottom-style: dashed; opacity: .6; }
 #lantern-color::after { content: "  Q / 1 2 3"; font-size: 8px; color: #97a4bc; }
+
+#next-level { display: inline-block; margin-left: 20px; color: #85d9ce; }

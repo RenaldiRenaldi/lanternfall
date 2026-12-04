@@ -111,3 +111,83 @@
 
 ### Next
 - Session 3: add worlds only after this improvement pass, per the session plan.
+
+## 2026-12-04 UTC — Twist session / PRISMATIC LIGHT
+
+### Built
+- Opened the supplied prismatic reference, play-v2, then title-v2, individually,
+  before editing. Kept the indigo scene, procedural keeper, and title layout.
+- Added GOLD / TEAL / ROSE lantern modes: Q cycles, 1/2/3 select; 0.5 active-second
+  cooldown, ignored (never queued) early inputs, no switching fuel charge.
+  Cone, light pool, keeper halo/trail, lantern and lit stone follow the mode.
+- Stone collision now additionally requires ANY or matching colour. Optional JSON
+  `color` passes unchanged through the packer; omitted/`any` accepts every light.
+  VESPER JSON, fuel, lives, movement, jump and aim/collision reach are unchanged.
+  Preserved the original gold lighting values for the default/title presentation.
+- Coloured stone has brightness differences, solid GOLD / dotted TEAL / dashed
+  ROSE rims, and diamond / ring / crossed runes. HUD pairs a swatch with the word.
+  Wrong-colour stone keeps faint identifying marks but ghosts and cannot support
+  the keeper. Locked fireflies stay visible, dimmed, with a lock ring.
+- Packed VESPER first and six-island EMBER 01 second: ANY, ANY, GOLD, TEAL, ROSE,
+  ANY/lighthouse. Four locked fireflies and three one-line world-space signs.
+  `?level=ember01`, pause-menu entry, and VESPER's completion-menu Next button
+  reach it. Next carries remaining lives; a new level starts with fresh fuel.
+  No additional worlds/levels, runtime network calls, publication or submission.
+
+### Verification and evidence
+- `tests/browser.cjs`: real keyboard/mouse, controlled animation timestamps;
+  full ten-island VESPER crossing in 9.72 simulated seconds, 8/8 pickups and eight
+  fuel increases, three lives, lighthouse and all charts. Also pause, coyote,
+  early release, jump buffering, ghost fall, game over, retry and portrait resize.
+  Added completion-menu navigation into EMBER and an assertion that lives carry.
+- `tests/prismatic.cjs`: real keyboard/mouse; Q gold → teal → rose → gold;
+  numeric selection; cooldown rejects Q/numeric input and never queues it;
+  no switch fuel charge; HUD agrees. Teal-locked firefly on ANY stone remains
+  untaken in gold, then is collected in teal. The SAME gold stone supports the
+  keeper in gold, remains illuminated in teal, becomes non-solid, and the keeper
+  falls from Y=1.1 to Y=-0.405. One deliberate death leaves two lives; the retry
+  completes all six EMBER islands, mid-air gold→teal→rose switches, all four
+  pickups, and lighthouse in 6.958 simulated seconds. Zero console/page errors
+  and zero remote requests in both browser suites.
+- `tests/offline.cjs`: direct file:// with networking disabled, both levels render
+  and switch colour, numeric selection and HUD work, movement/jump/audio work;
+  zero HTTP requests and zero console/page errors. First rendered frame 3079 ms;
+  reported first-frame JS heap 10,000,000 bytes. First-frame limit is asserted.
+  Runtime HTML/CSS/JS/packed levels/Three payload is approximately 716 KB, well
+  below 50 MB. VESPER first-frame draw: 134 calls / 1,794 triangles. EMBER sampled
+  play: 102 / 1,366; largest recorded EMBER QA sample: 134 / 2,024; goal: 117 /
+  1,682. These are software WebGL measurements, not a hardware FPS claim.
+- Packed bundle checked independently against both JSON sources; VESPER source
+  diff from 9372d42 is empty. JS syntax and git whitespace checks pass.
+- Evidence: artifacts/prismatic-qa.json, prismatic-offline-qa.json and
+  prismatic-vesper-qa.json; prismatic-play.png and its 512px review copy.
+
+### Visual review and remaining limits
+- Personally viewed prismatic-play.png at 1024×640 AND the separately resized
+  512×320 review image. Gold diamonds/solid rim, teal rings/dotted rim, and rose
+  crosses/dashed rim are visible together. The teal-lit stone reads solid while
+  the other coloured stones read as ghosts; the airborne keeper is easy to
+  follow through the cyan lantern and halo. HUD says TEAL and matches the light.
+- First review exposed nearly black inactive rose runes. Brightened inactive
+  markings and reviewed both sizes again. Gold and teal separate immediately;
+  rose remains the quietest hue at 512px, where the crossed rune and dashed edge
+  are the stronger cues. Fine tutorial text and HUD hints are small at review
+  scale, though readable at the native 1024px capture. The flat procedural stone
+  follows the existing game's style rather than the reference's sculpted blocks.
+- Also viewed a grayscale 512px copy: diamonds, circles/dots, and crosses/dashes
+  still separate without hue. This is a visual check, not a user study.
+- Title screen was not reworked; no prismatic-title screenshot was needed.
+  The visible two lives in the play capture follow the intentional fall test.
+- The completion-menu mouse test caught Next overlapping the footer at 1024px.
+  Moved Next beside Cross again so the actual button is visible and clickable.
+- Initial offline timing failed the 10-second gate while three software-rendered
+  browsers competed for CPU. The isolated final run passed at 3.079 seconds.
+  Also corrected QA assumptions: reaching the final island may immediately win,
+  and wall-clock waiting does not guarantee 0.5 seconds of simulation under
+  software rendering. Checks now wait for the actual simulation cooldown.
+- Human play comfort, hardware 60 FPS, and a clinical colour-blind user study
+  remain unverified. Simulation times above are not human speedrun times.
+
+Reproduce with optional Playwright/Chromium installed: serve on 127.0.0.1:8000,
+then run `node tests/browser.cjs`, `node tests/prismatic.cjs`, and
+`node tests/offline.cjs` sequentially. Set CHROMIUM_PATH for an existing browser.
