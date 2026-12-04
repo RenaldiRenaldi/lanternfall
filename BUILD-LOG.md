@@ -191,3 +191,47 @@
 Reproduce with optional Playwright/Chromium installed: serve on 127.0.0.1:8000,
 then run `node tests/browser.cjs`, `node tests/prismatic.cjs`, and
 `node tests/offline.cjs` sequentially. Set CHROMIUM_PATH for an existing browser.
+
+## Bright-colour visual overhaul — 2026-12-04
+
+- Opened and reviewed the supplied prismatic concept, current prismatic-play,
+  title-v2, and play-v2 references before implementation. The game keeps its
+  indigo night palette while all light-bearing colours, stars, mist, water,
+  fireflies, HUD accents, title copy, and lit stones gain brightness and colour.
+- Replaced the flat washed player-light triangle with a two-triangle shaded beam
+  using a bright center and feathered edges. Gold, vivid teal, and vivid rose
+  update with the active lantern hue each render; the additive pool and the lit
+  stone shader receive the same tint. Platforms keep their gold diamond, teal
+  dotted circle, and rose dashed-X marks, with ghosts remaining dark and outlined.
+- Enlarged the apprentice for readability and added a hue-matched lantern,
+  chest accent, rim halo, and trail. The title and outcome compositions now keep
+  the keeper in view without changing gameplay position or collision. Tutorial
+  signs track the left camera edge so the first sign stays in frame.
+- Narrowed the lighthouse cone and changed it to a softly swept warm-white gold
+  ray, visually distinct from the saturated player beam. VESPER and EMBER level
+  data, movement, jump, fuel, colour matching, and switching behavior are intact.
+- Captured native 1024×640 and 512×320 review images with `beam-` prefixes for
+  title, VESPER gold play, EMBER gold/teal/rose play, finish, and game-over.
+  Each 512 review image was viewed. At that size, keeper, lantern, and beam hue
+  remain easy to identify; the lit pool takes the matching hue, ghosts stay much
+  dimmer, and the lighthouse light stays warm white-gold. The Q tutorial sign is
+  fully inside the left edge. No new visual texture or render pass was added.
+
+### Verification
+
+- `tests/browser.cjs`: PASS. VESPER crossing completes in 9.72 simulated seconds,
+  all 8/8 fireflies, 3/3 charts, three lives, and full fuel refill checks. Pause,
+  coyote jump, variable jump, buffering, ghost fall, game-over/retry, and resize
+  also pass. Zero console/page errors and zero remote requests.
+- `tests/prismatic.cjs`: PASS. Q cycle, instant HUD update, cooldown/no queue,
+  zero switch cost, locked pickup, wrong-colour fall, and complete EMBER crossing
+  all pass; 4/4 fireflies and two remaining lives. Zero errors/remote requests.
+- `tests/offline.cjs`: PASS on `file://` with networking disabled. First rendered
+  frame 3,474 ms; JS heap 10,000,000 bytes; colour switching works offline;
+  zero HTTP requests and zero errors. Runtime HTML/CSS/JS/levels/Three payload is
+  712 KB. Title render is 148 calls / 2,030 triangles with the formerly off-view
+  keeper now visible; normal VESPER play/finish is 118 / 1,788 and EMBER play is
+  118 / 1,756. These remain within the same order of magnitude as the prior
+  renderer counts, with the small increase attributable to visible keeper geometry.
+- `node -c game.js` and `git diff --check` pass. Screenshot artifacts are stored
+  under `artifacts/beam-*.png`; the existing v2/prismatic screenshots remain.

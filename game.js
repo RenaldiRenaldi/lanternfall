@@ -6,7 +6,8 @@
   const level = window.LANTERN_LEVELS.find((l) => l.id === requested) || window.LANTERN_LEVELS[0];
   const prismatic = level.world === "EMBER";
   const colors = ["gold", "teal", "rose"];
-  const palette = { gold: 0xffd166, teal: 0x2ec4b6, rose: 0xe784a8 };
+  // Bright hues stay legible as the primary visual signal at small sizes.
+  const palette = { gold: 0xffc928, teal: 0x00edc2, rose: 0xff4387 };
   let lanternColor = "gold", switchCooldown = 0;
   const matches = (color) => !color || color === "any" || color === lanternColor;
   const T = THREE;
@@ -23,15 +24,15 @@
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.setClearColor(0x0b1026);
+  renderer.setClearColor(0x111a3d);
   renderer.outputColorSpace = T.SRGBColorSpace;
   $("game").appendChild(renderer.domElement);
   const scene = new T.Scene();
-  scene.fog = new T.FogExp2(0x10162e, 0.016);
+  scene.fog = new T.FogExp2(0x18244d, 0.015);
   const camera = new T.OrthographicCamera(-14, 14, 8, -8, 0.1, 160);
-  const ambient = new T.HemisphereLight(0xa8b9ec, 0x342344, 2.1);
+  const ambient = new T.HemisphereLight(0xb8ceff, 0x3d2d65, 2.35);
   scene.add(ambient);
-  const moon = new T.DirectionalLight(0xa6b7ee, 2.5);
+  const moon = new T.DirectionalLight(0xb1c8ff, 2.8);
   moon.position.set(-8, 14, 9);
   scene.add(moon);
   const warm = new T.PointLight(0xffbd58, 22, 11, 1.7);
@@ -79,9 +80,12 @@
  void main(){float d=distance(world.xy,pool);float lit=(1.-smoothstep(3.3,3.7,d))*power;
  if(stoneMode>0. && abs(stoneMode-activeMode)>.1) lit=0.;
  float facet=.38+.45*max(0.,dot(normalize(norm),normalize(vec3(-.4,1.,.8))));
- vec3 ghost=vec3(.25,.36,.53)*facet;vec3 stone=mix(vec3(.29,.30,.40),vec3(.86,.64,.29),max(0.,norm.y)) * facet;
- if(activeMode>1. || stoneMode>0.) stone=mix(vec3(.18,.22,.32),tint,max(0.,norm.y))*facet;
- gl_FragColor=vec4(mix(ghost,stone,lit)+(activeMode<1.5 && stoneMode<.5?vec3(.17,.10,.025):tint*vec3(.2,.16,.1))*lit,mix(.26,1.,lit)); }`,
+ vec3 ghost=vec3(.12,.16,.29)*facet;vec3 stone=mix(vec3(.31,.30,.38),vec3(1.,.72,.20),max(0.,norm.y))*facet;
+ if(activeMode>1. || stoneMode>0.) stone=mix(vec3(.20,.24,.34),tint,max(0.,norm.y))*facet;
+ vec3 litStone=stone*(1.+lit*.72)+tint*lit*.32;
+ gl_FragColor=vec4(mix(ghost,litStone,lit),mix(.32,1.,lit));
+ #include <colorspace_fragment>
+ }`,
   });
   const platforms = level.platforms.map((p, i) => {
     const group = new T.Group();
@@ -138,7 +142,9 @@
             1.-step(.055,abs(abs(r.x)-abs(r.y)));
           rune*=step(.20,uvv.y)*(1.-step(.77,uvv.y));
           float a=max(rim,rune);float brightness=mode<1.5?1.:mode<2.5?.78:.58;
-          gl_FragColor=vec4(mix(hue,vec3(1.),.3*(1.-lit))*brightness*(1.+lit*1.4),a*(.58+.42*lit));}`,
+          gl_FragColor=vec4(mix(hue,vec3(1.),.24*(1.-lit))*brightness*(1.+lit*1.8),a*(.66+.34*lit));
+          #include <colorspace_fragment>
+          }`,
       });
       mesh(new T.PlaneGeometry(p.width, .52), face, p.x, p.y-.16, p.depth/2+.025, group);
     }
@@ -149,16 +155,18 @@
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
-    uniforms: { gold: { value: new T.Color(0xf5a623) } },
+    uniforms: { gold: { value: new T.Color(0xffbc25) } },
     vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec2 uvv;uniform vec3 gold;void main(){float d=length(uvv-.5)*2.;float a=pow(max(0.,1.-d),2.2)*.17;gl_FragColor=vec4(gold,a);}`,
+    fragmentShader: `varying vec2 uvv;uniform vec3 gold;void main(){float d=length(uvv-.5)*2.;float a=pow(max(0.,1.-d),1.8)*.27;gl_FragColor=vec4(gold,a);
+      #include <colorspace_fragment>
+    }`,
   });
   const poolHalo = mesh(new T.PlaneGeometry(8.8, 8.8), haloMat, 3, 0, -0.5);
   const personalHalo = mesh(
     new T.PlaneGeometry(6, 6),
     haloMat.clone(),
     0,
-    1,
+    -0.55,
     1,
   );
   const keeperTrail = [];
@@ -171,24 +179,34 @@
   const beamGeo = new T.BufferGeometry();
   beamGeo.setAttribute(
     "position",
-    new T.BufferAttribute(new Float32Array(9), 3),
+    new T.BufferAttribute(new Float32Array(18), 3),
   );
+  beamGeo.setAttribute("uv", new T.Float32BufferAttribute([
+    .5, 0,  0, 1,  .5, 1,
+    .5, 0,  .5, 1,  1, 1,
+  ], 2));
   const beam = mesh(
     beamGeo,
-    new T.MeshBasicMaterial({
-      color: 0xffc45c,
-      transparent: true,
-      opacity: 0.065,
-      side: T.DoubleSide,
-      depthWrite: false,
+    new T.ShaderMaterial({
+      transparent: true, depthWrite: false, side: T.DoubleSide,
       blending: T.AdditiveBlending,
+      uniforms: { tint: { value: new T.Color(palette.gold) } },
+      vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 uvv;uniform vec3 tint;void main(){
+        float edge=smoothstep(0.,.42,uvv.x)*(1.-smoothstep(.58,1.,uvv.x));
+        float endFade=1.-smoothstep(.74,1.,uvv.y);
+        float core=.9+.1*(1.-abs(uvv.x-.5)*2.);
+        float alpha=edge*(.45+.25*endFade)*core;
+        gl_FragColor=vec4(tint*1.25,alpha);
+        #include <colorspace_fragment>
+      }`,
     }),
   );
   // Keeper: oversized hood, weatherproof coat, boots, and a carried lantern.
   const keeper = new T.Group();
   scene.add(keeper);
-  const coat = material(0x2e6372),
-    gold = material(0xffd166, { emissive: 0xffa622, emissiveIntensity: 0.65 }),
+  const coat = material(0x243765),
+    gold = material(0xffffb7, { emissive: 0xffb522, emissiveIntensity: 0.9 }),
     dark = material(0x162039),
     skin = material(0xeac19a);
   mesh(new T.ConeGeometry(0.37, 0.85, 6), coat, 0, 0.7, 0, keeper);
@@ -206,6 +224,8 @@
     box(0.17, 0.38, 0.22, dark, 0.16, 0.2, 0, keeper),
   ];
   const arm = box(0.5, 0.13, 0.15, coat, 0.35, 0.95, 0.06, keeper);
+  const coatAccent = material(palette.gold, { emissive: palette.gold, emissiveIntensity: 0.55 });
+  box(0.3, 0.08, 0.2, coatAccent, 0, 0.78, 0.23, keeper);
   const lantern = new T.Group();
   keeper.add(lantern);
   lantern.position.set(0.64, 0.85, 0.1);
@@ -261,7 +281,9 @@
     transparent: true, depthWrite: false,
     uniforms: { tint: { value: new T.Color(0x8794b5) }, alpha: { value: 0.05 } },
     vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec2 uvv;uniform vec3 tint;uniform float alpha;void main(){float d=length((uvv-.5)*2.);float a=pow(max(0.,1.-d),2.)*alpha;gl_FragColor=vec4(tint,a);}`,
+    fragmentShader: `varying vec2 uvv;uniform vec3 tint;uniform float alpha;void main(){float d=length((uvv-.5)*2.);float a=pow(max(0.,1.-d),2.)*alpha;gl_FragColor=vec4(tint,a);
+      #include <colorspace_fragment>
+    }`,
   });
   for (let i = 0; i < 7; i++) {
     const puff = mesh(new T.PlaneGeometry(1, 1), mistMaterial.clone(),
@@ -354,16 +376,16 @@
   mesh(new T.ConeGeometry(0.95, 0.7, 8), material(0x243b50), 0, 5.5, 0, tower);
   mesh(new T.ConeGeometry(0.05, 0.6, 4), gold, 0, 6.1, 0, tower);
   const beaconBeam = mesh(
-    new T.ConeGeometry(3.3, 22, 32, 1, true),
+    new T.ConeGeometry(0.85, 12, 32, 1, true),
     new T.MeshBasicMaterial({
-      color: 0xffc361,
+      color: 0xfff0bd,
       transparent: true,
-      opacity: 0.04,
+      opacity: 0.22,
       depthWrite: false,
       side: T.DoubleSide,
       blending: T.AdditiveBlending,
     }),
-    -12,
+    -7,
     4.7,
     -1,
     tower,
@@ -424,7 +446,7 @@
     ctx.fillStyle = "#e4ebed"; ctx.fillText(sign.text, 512, 62);
     const sprite = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(canvas), depthTest: false }));
     sprite.position.set(sign.x, sign.y, 0); sprite.scale.set(7.5, .73, 1);
-    scene.add(sprite); return sprite;
+    scene.add(sprite); return { sprite, x: sign.x };
   });
   const nextButton = document.createElement("button");
   nextButton.id = "next-level"; nextButton.className = "secondary"; nextButton.hidden = true;
@@ -582,6 +604,11 @@
     if (next === "title") {
       cameraX = 34;
       cameraY = 2;
+    } else if (["dead", "gameover", "complete"].includes(next)) {
+      const fell = ["dead", "gameover"].includes(next) &&
+        player.y < level.hazards.find((h) => h.type === "sea").y;
+      cameraX = (fell ? level.spawn.x : player.x) - 8;
+      cameraY = Math.max(1.5, (fell ? level.spawn.y : player.y) * 0.35 + 1.8);
     }
     keys.clear();
     player.buffer = 0;
@@ -803,17 +830,32 @@
     uniforms.clock.value = simTime;
     uniforms.activeMode.value = colors.indexOf(lanternColor) + 1;
     uniforms.tint.value.set(palette[lanternColor]);
-    warm.color.set(lanternColor === "gold" ? 0xffbd58 : palette[lanternColor]);
-    beam.material.color.set(lanternColor === "gold" ? 0xffc45c : palette[lanternColor]);
-    haloMat.uniforms.gold.value.set(lanternColor === "gold" ? 0xf5a623 : palette[lanternColor]);
+    warm.color.set(palette[lanternColor]);
+    beam.material.uniforms.tint.value.set(palette[lanternColor]);
+    haloMat.uniforms.gold.value.set(palette[lanternColor]);
     personalHalo.material.uniforms.gold.value.copy(haloMat.uniforms.gold.value);
     lanternMaterial.color.set(palette[lanternColor]);
-    lanternMaterial.emissive.set(lanternColor === "gold" ? 0xffa622 : palette[lanternColor]);
-    keeperTrail.forEach((t, i) => t.material.color.set(lanternColor === "gold" ? (i === 0 ? 0xffd166 : 0xf5a623) : palette[lanternColor]));
-    signs.forEach((s) => { s.visible = state !== "title"; });
+    lanternMaterial.emissive.set(palette[lanternColor]);
+    coatAccent.color.set(palette[lanternColor]);
+    coatAccent.emissive.set(palette[lanternColor]);
+    keeperTrail.forEach((t) => t.material.color.set(palette[lanternColor]));
+    signs.forEach((s) => {
+      s.sprite.visible = state === "playing" || state === "paused";
+      s.sprite.position.x = Math.max(s.x, cameraX - camera.right + 4.25);
+    });
     const title = state === "title";
-    const tx = title ? 34 : Math.max(3.5, Math.min(40, player.x + 4)),
-      ty = title ? 2 : Math.max(1.5, player.y * 0.35 + 1.8);
+    const outcomePose = ["dead", "gameover"].includes(state) &&
+      player.y < level.hazards.find((h) => h.type === "sea").y;
+    const titlePlatform = title ? level.platforms.reduce((best, p) =>
+      Math.abs(p.x - (cameraX + 4)) < Math.abs(best.x - (cameraX + 4)) ? p : best,
+    level.platforms[0]) : null;
+    const displayX = title ? titlePlatform.x : outcomePose ? level.spawn.x : player.x;
+    const displayY = title ? titlePlatform.y : outcomePose ? level.spawn.y : player.y;
+    const resultScreen = ["dead", "gameover", "complete"].includes(state);
+    const tx = title ? 34 : resultScreen
+      ? displayX - 8
+      : Math.max(3.5, Math.min(40, player.x + 4)),
+      ty = title ? 2 : Math.max(1.5, displayY * 0.35 + 1.8);
     cameraX += (tx - cameraX) * (1 - Math.exp(-dt * 4));
     cameraY += (ty - cameraY) * (1 - Math.exp(-dt * 4));
     camera.position.set(cameraX, cameraY + 5.5, 24);
@@ -822,16 +864,20 @@
     if (title) {
       player.x = 0;
       player.y = 0;
-      aim.set(0.97, -0.25);
-      uniforms.pool.value.set(33, 1);
+      aim.set(0.98, -0.18).normalize();
+      uniforms.pool.value.set(displayX + aim.x * 2.8, displayY + 0.9 + aim.y * 2.8);
+      uniforms.power.value = 1;
+    } else if (outcomePose) {
+      aim.set(player.facing, -0.25).normalize();
+      uniforms.pool.value.set(displayX + aim.x * 2.8, displayY + 0.9 + aim.y * 2.8);
       uniforms.power.value = 1;
     } else updateAim();
-    keeper.position.set(player.x, player.y, 0);
+    keeper.position.set(displayX, displayY, 0);
     keeper.rotation.y = player.facing < 0 ? -0.35 : 0.1;
     keeper.rotation.z = state === "playing" ? -player.vx * 0.015 : 0;
     if (player.landSquash > 0) player.landSquash = Math.max(0, player.landSquash - dt);
     const squash = player.landSquash ? 1 - Math.sin((player.landSquash / 0.14) * Math.PI) * 0.14 : 1;
-    keeper.scale.set(1 + (1 - squash) * 0.35, squash, 1);
+    keeper.scale.set(1.22 + (1 - squash) * 0.35, 1.22 * squash, 1.22);
     legs.forEach((l, i) => {
       l.rotation.z = player.grounded
         ? Math.sin(simTime * 15 + i * Math.PI) * Math.abs(player.vx) * 0.065
@@ -839,28 +885,33 @@
           ? -0.25
           : 0.35;
     });
-    warm.position.set(player.x + 0.5, player.y + 1, 1.5);
+    warm.position.set(displayX + 0.5, displayY + 1, 1.5);
     lantern.children[0].material.emissiveIntensity =
-      fuel > 0 ? 0.85 + Math.sin(simTime * 11) * 0.1 : 0.15;
-    personalHalo.position.set(player.x, player.y + 0.7, 1);
+      fuel > 0 || outcomePose ? 0.85 + Math.sin(simTime * 11) * 0.1 : 0.15;
+    personalHalo.position.set(displayX, displayY + 0.7, -0.55);
     keeperTrail.forEach((trail, i) => {
-      trail.position.set(player.x - player.vx * (0.035 + i * 0.035),
-        player.y + 0.65 - i * 0.06, 1.18 - i * 0.025);
+      trail.position.set(displayX - player.vx * (0.035 + i * 0.035),
+        displayY + 0.65 - i * 0.06, 1.18 - i * 0.025);
       trail.material.opacity = state === "playing" && !player.grounded ? 0.18 - i * 0.045 : 0.035 - i * 0.008;
     });
     poolHalo.position.set(uniforms.pool.value.x, uniforms.pool.value.y, -0.4);
-    poolHalo.visible = fuel > 0;
+    poolHalo.visible = fuel > 0 || outcomePose;
     const pos = beamGeo.attributes.position;
-    const startX = player.x + 0.5,
-      startY = player.y + 0.9,
+    const startX = displayX + 0.5,
+      startY = displayY + 0.9,
       px = uniforms.pool.value.x,
       py = uniforms.pool.value.y;
+    const leftX = px - aim.y * 2.8, leftY = py + aim.x * 2.8;
+    const rightX = px + aim.y * 2.8, rightY = py - aim.x * 2.8;
     pos.setXYZ(0, startX, startY, 0.1);
-    pos.setXYZ(1, px - aim.y * 2.8, py + aim.x * 2.8, -0.2);
-    pos.setXYZ(2, px + aim.y * 2.8, py - aim.x * 2.8, -0.2);
+    pos.setXYZ(1, leftX, leftY, -0.2);
+    pos.setXYZ(2, px, py, -0.2);
+    pos.setXYZ(3, startX, startY, 0.1);
+    pos.setXYZ(4, px, py, -0.2);
+    pos.setXYZ(5, rightX, rightY, -0.2);
     pos.needsUpdate = true;
     beamGeo.computeBoundingSphere();
-    beam.visible = fuel > 0;
+    beam.visible = fuel > 0 || outcomePose;
     fireflies.forEach((f) => {
       f.group.position.y = f.y + Math.sin(simTime * 2.2 + f.index) * 0.12;
       f.core.rotation.y = simTime;
@@ -884,13 +935,14 @@
       g.mesh.position.x = g.x + Math.sin(simTime * 0.45 + g.phase) * 0.18;
       g.mesh.material.opacity = 0.18 + (0.5 + 0.5 * Math.sin(simTime * 1.5 + g.phase)) * 0.24;
     });
-    beaconBeam.rotation.x = Math.sin(simTime * 0.2) * 0.08;
+    beaconBeam.rotation.z = -Math.PI / 2 + Math.sin(simTime * 0.15) * 0.14;
+    beaconBeam.rotation.x = Math.sin(simTime * 0.2) * 0.035;
     const dawn = T.MathUtils.smoothstep(player.x, 34, 45);
     ambient.intensity = 2.1 + dawn * 1.2;
     scene.background = null;
-    scene.fog.color.set(0x10162e).lerp(new T.Color(0x8e7d91), dawn * 0.65);
+    scene.fog.color.set(0x18244d).lerp(new T.Color(0x9a91b8), dawn * 0.65);
     renderer.setClearColor(
-      new T.Color(0x0b1026).lerp(new T.Color(0xa597b1), dawn * 0.85),
+      new T.Color(0x111a3d).lerp(new T.Color(0xb2a7ca), dawn * 0.85),
     );
     $("fuel-bar").style.width = fuel + "%";
     $("fuel-number").textContent = Math.ceil(fuel);

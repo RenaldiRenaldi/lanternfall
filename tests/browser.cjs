@@ -41,6 +41,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   const step = async (n = 1, ms = 50) => {
     for (let i = 0; i < n; i++) await page.evaluate((ms) => __advance(ms), ms);
   };
+  const capture = async (name) => page.screenshot({ path: `artifacts/${name}.png` });
   const snapshot = () => page.evaluate(() => Lanternfall.snapshot());
   const aimAt = async (x, y) => {
     const p = await page.evaluate(
@@ -50,11 +51,11 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
     await page.mouse.move(p.x, p.y);
   };
   await step();
-  await page.screenshot({ path: "artifacts/title-v2.png" });
+  await capture("beam-title");
   await page.click("#primary");
   await step(4);
   assert.equal((await snapshot()).state, "playing");
-  await page.screenshot({ path: "artifacts/play-v2.png" });
+  await capture("beam-play-gold");
   // Pause freezes position, fuel, and the crossing clock.
   await page.keyboard.press("KeyP");
   const paused = await snapshot();
@@ -110,7 +111,6 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       console.log("Landed on island", current, "fireflies", s.collected);
     }
     await step();
-    if (frame === 30) await page.screenshot({ path: "artifacts/crossing-v2.png" });
   }
   const win = await snapshot();
   assert.equal(win.state, "complete");
@@ -118,7 +118,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   assert.equal(win.lives, 3);
   assert.equal(refills, 8);
   assert.equal(await page.locator(".chart.earned").count(), 3);
-  await page.screenshot({ path: "artifacts/finish-v2.png" });
+  await capture("beam-finish");
   console.log(
     "Full crossing:",
     win.elapsed.toFixed(2),
@@ -202,7 +202,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
       await step();
     }
   }
-  await page.screenshot({ path: "artifacts/gameover-v2.png" });
+  await capture("beam-gameover");
   await page.click("#primary");
   await step();
   assert.equal((await snapshot()).lives, 3);
@@ -217,7 +217,7 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
     })),
     { w: 800, h: 1000 },
   );
-  await page.screenshot({ path: "artifacts/portrait.png" });
+  await page.screenshot({ path: "artifacts/beam-portrait.png" });
   assert.deepEqual(errors, []);
   assert.deepEqual(remote, []);
   fs.writeFileSync(

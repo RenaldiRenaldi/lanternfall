@@ -1,8 +1,9 @@
 :root {
   color-scheme: dark;
-  --gold: #ffd166;
-  --teal: #2ec4b6;
-  --ink: #0b1026;
+  --gold: #ffc928;
+  --teal: #00edc2;
+  --rose: #ff4387;
+  --ink: #111a3d;
   --muted: #929eb5;
 }
 * {
@@ -42,7 +43,7 @@ canvas {
   background: radial-gradient(
     ellipse at 55% 48%,
     transparent 30%,
-    #060b1d88 100%
+    #070d2980 100%
   );
 }
 .screen {
@@ -50,9 +51,9 @@ canvas {
   inset: 0;
   background: linear-gradient(
     90deg,
-    #080e22ed 0%,
-    #080e22bb 35%,
-    #080e2200 75%
+    #101938ec 0%,
+    #101938bd 35%,
+    #10193800 75%
   );
   padding: 5.5vh 6vw;
   display: flex;
@@ -89,7 +90,7 @@ h1 {
   letter-spacing: -6px;
   line-height: 0.9;
   margin: 24px 0;
-  color: #f1ead8;
+  color: #fff4d3;
 }
 h1 span {
   display: block;
@@ -102,7 +103,7 @@ h1 span {
   margin: 26px 0 22px;
 }
 #screen-description {
-  color: #acb6c9;
+  color: #c3cee8;
   line-height: 1.7;
   font-size: 15px;
 }
@@ -155,7 +156,7 @@ h1 span {
 }
 .fine {
   font-size: 11px;
-  color: #8390a8;
+  color: #a5b5d6;
   margin-top: 25px;
 }
 .screen-bottom {
@@ -167,7 +168,7 @@ h1 span {
   justify-content: space-between;
   font-size: 9px;
   letter-spacing: 2px;
-  color: #7f8da8;
+  color: #9cadd2;
 }
 .screen-bottom i {
   color: var(--gold);
@@ -223,7 +224,7 @@ h1 span {
 #fuel-status {
   font-size: 8px;
   letter-spacing: 1.5px;
-  color: #97a4bc;
+  color: #b4c2e2;
 }
 .counters {
   display: flex;
@@ -293,7 +294,7 @@ h1 span {
   display: block;
   font-size: 9px;
   letter-spacing: 2px;
-  color: #8e9cb5;
+  color: #a9bbdf;
   margin-top: 7px;
 }
 .charts {
@@ -375,8 +376,9 @@ h1 span {
   content: ""; display: inline-block; width: 22px; height: 9px;
   margin-right: 9px; background: currentColor; border-bottom: 3px solid white;
 }
-#lantern-color[data-color="teal"]::before { border-bottom-style: dotted; opacity: .8; }
-#lantern-color[data-color="rose"]::before { border-bottom-style: dashed; opacity: .6; }
+#lantern-color[data-color="teal"]::before { border-bottom-style: dotted; opacity: 1; }
+#lantern-color[data-color="rose"] { color: var(--rose) !important; }
+#lantern-color[data-color="rose"]::before { border-bottom-style: dashed; opacity: 1; }
 #lantern-color::after { content: "  Q / 1 2 3"; font-size: 8px; color: #97a4bc; }
 
 #next-level { display: inline-block; margin-left: 20px; color: #85d9ce; }

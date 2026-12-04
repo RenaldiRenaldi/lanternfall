@@ -20,6 +20,11 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
   const step = async (n = 1, ms = 50) => { for (let i = 0; i < n; i++) await page.evaluate(ms => __advance(ms), ms); };
   const snap = () => page.evaluate(() => Lanternfall.snapshot());
   const aim = async (x, y) => { const p = await page.evaluate(([x,y]) => Lanternfall.project(x,y), [x,y]); await page.mouse.move(p.x,p.y); };
+  const capture = async name => page.screenshot({ path: `artifacts/${name}.png` });
+  const aimAtWorld = async (x,y) => {
+    const p = await page.evaluate(([x,y]) => Lanternfall.project(x,y),[x,y]);
+    await page.mouse.move(p.x,p.y); await step();
+  };
   // Entry is discoverable after VESPER, without altering the title.
   await page.goto(base);
   await page.waitForFunction(() => window.Lanternfall);
@@ -90,6 +95,8 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
   const supported = await snap();
   assert.equal(supported.player.grounded,true);
   assert.equal(supported.solid[2],true);
+  await aimAtWorld(platforms[2].x+.9,platforms[2].y-.35);
+  await capture('beam-play-ember-gold');
   await aim(supported.player.x+5,supported.player.y+.1);
   await select('teal');
   const wrong = await snap();
@@ -114,18 +121,24 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
       if (!jumping && s.player.grounded && s.player.x>p.x+p.width/2-.55) { await page.keyboard.down('Space'); jumping=true; }
       if (jumping && !switched && s.player.y>p.y+.6) {
         assert.ok(s.switchCooldown<.001); await select(color); switched=true;
-        if(capture) await page.screenshot({path:'artifacts/prismatic-play.png'});
       }
       if(jumping && s.player.x>next.x-.45) await page.keyboard.up('KeyD');
       if(jumping && s.player.grounded && s.player.x>p.x+p.width/2+.1) {
-        await page.keyboard.up('Space'); await page.keyboard.up('KeyD'); await step(4); return;
+        await page.keyboard.up('Space'); await page.keyboard.up('KeyD'); await step(4);
+        if(capture) {
+          const target=platforms[index+1];
+          await aimAtWorld(target.x+.9,target.y-.35);
+          await captureScreenshot(color);
+        }
+        return;
       }
       await step();
     }
     throw Error('Colour crossing failed');
   };
+  const captureScreenshot = color => capture(`beam-play-ember-${color}`);
   await crossWithSwitch(2,'teal',true);
-  await crossWithSwitch(3,'rose');
+  await crossWithSwitch(3,'rose',true);
   // Final ANY platform must accept rose.
   await cross(4);
   await page.keyboard.down('KeyD');
@@ -135,7 +148,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
   const win=await snap();
   assert.equal(win.state,'complete'); assert.equal(win.collected,4); assert.equal(win.lives,2);
   await page.keyboard.up('KeyD');
-  await page.screenshot({path:'artifacts/prismatic-finish.png'});
+  await capture('beam-ember-finish');
   // Verify packed ordering and the default level after returning to a fresh URL.
   await page.goto(base); await page.waitForFunction(()=>window.Lanternfall); await step();
   // Read-only level ordering and default-colour checks.
