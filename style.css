@@ -366,3 +366,15 @@ h1 span {
     line-height: 1.7;
   }
 }
+
+#lantern-color {
+  display: block; margin: 10px 0 6px; color: var(--light, #ffd166);
+  font-size: 11px; font-weight: bold; letter-spacing: 2px;
+}
+#lantern-color::before {
+  content: ""; display: inline-block; width: 22px; height: 9px;
+  margin-right: 9px; background: currentColor; border-bottom: 3px solid white;
+}
+#lantern-color[data-color="teal"]::before { border-bottom-style: dotted; opacity: .8; }
+#lantern-color[data-color="rose"]::before { border-bottom-style: dashed; opacity: .6; }
+#lantern-color::after { content: "  Q / 1 2 3"; font-size: 8px; color: #97a4bc; }

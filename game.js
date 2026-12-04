@@ -2,7 +2,13 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const level = window.LANTERN_LEVELS[0];
+  const requested = new URLSearchParams(location.search).get("level");
+  const level = window.LANTERN_LEVELS.find((l) => l.id === requested) || window.LANTERN_LEVELS[0];
+  const prismatic = level.world === "EMBER";
+  const colors = ["gold", "teal", "rose"];
+  const palette = { gold: 0xffd166, teal: 0x2ec4b6, rose: 0xe784a8 };
+  let lanternColor = "gold", switchCooldown = 0;
+  const matches = (color) => !color || color === "any" || color === lanternColor;
   const T = THREE;
   let renderer;
   try {
@@ -58,6 +64,9 @@
     pool: { value: new T.Vector2(3, 0) },
     power: { value: 1 },
     clock: { value: 0 },
+    tint: { value: new T.Color(0xffd166) },
+    stoneMode: { value: 0 },
+    activeMode: { value: 1 },
   };
   const rockMaterial = new T.ShaderMaterial({
     transparent: true,
@@ -66,19 +75,24 @@
  varying vec3 world; varying vec3 norm;
  void main(){ world=(modelMatrix*vec4(position,1.)).xyz;norm=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(world,1.); }`,
     fragmentShader: `
- uniform vec2 pool; uniform float power; uniform float clock; varying vec3 world; varying vec3 norm;
+ uniform vec3 tint; uniform float stoneMode; uniform float activeMode; uniform vec2 pool; uniform float power; uniform float clock; varying vec3 world; varying vec3 norm;
  void main(){float d=distance(world.xy,pool);float lit=(1.-smoothstep(3.3,3.7,d))*power;
+ if(stoneMode>0. && abs(stoneMode-activeMode)>.1) lit=0.;
  float facet=.38+.45*max(0.,dot(normalize(norm),normalize(vec3(-.4,1.,.8))));
  vec3 ghost=vec3(.25,.36,.53)*facet;vec3 stone=mix(vec3(.29,.30,.40),vec3(.86,.64,.29),max(0.,norm.y)) * facet;
- gl_FragColor=vec4(mix(ghost,stone,lit)+vec3(.17,.10,.025)*lit,mix(.26,1.,lit)); }`,
+ if(activeMode>1. || stoneMode>0.) stone=mix(vec3(.18,.22,.32),tint,max(0.,norm.y))*facet;
+ gl_FragColor=vec4(mix(ghost,stone,lit)+(activeMode<1.5 && stoneMode<.5?vec3(.17,.10,.025):tint*vec3(.2,.16,.1))*lit,mix(.26,1.,lit)); }`,
   });
   const platforms = level.platforms.map((p, i) => {
     const group = new T.Group();
     scene.add(group);
-    box(p.width, 0.3, p.depth, rockMaterial, p.x, p.y - 0.15, 0, group);
+    const mode = colors.indexOf(p.color) + 1;
+    const stone = rockMaterial.clone();
+    stone.uniforms = { ...uniforms, stoneMode: { value: mode } };
+    box(p.width, 0.3, p.depth, stone, p.x, p.y - 0.15, 0, group);
     const rock = mesh(
       new T.CylinderGeometry(1, 0.35, 1.65, 5, 1),
-      rockMaterial,
+      stone,
       p.x,
       p.y - 1.1,
       0,
@@ -102,6 +116,32 @@
       p.depth / 2,
       group,
     );
+    if (mode) {
+      edge.visible = false;
+      // One shader face per stone: solid / dotted / dashed rim and distinct runes.
+      const face = new T.ShaderMaterial({
+        transparent: true, depthWrite: false,
+        uniforms: { ...uniforms, mode: { value: mode },
+          hue: { value: new T.Color(palette[p.color]) },
+          center: { value: new T.Vector2(p.x, p.y) }, width: { value: p.width } },
+        vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader: `varying vec2 uvv;uniform vec3 hue;uniform float mode;uniform float activeMode;
+          uniform float width;uniform vec2 center;uniform vec2 pool;uniform float power;
+          void main(){vec2 w=center+vec2((uvv.x-.5)*width,(uvv.y-1.)*.52);
+          float lit=(1.-smoothstep(3.3,3.7,distance(w,pool)))*power*step(abs(mode-activeMode),.1);
+          float phase=mod(uvv.x*width,.44);
+          float pattern=mode<1.5?1.:mode<2.5?1.-step(.10,phase):1.-step(.29,phase);
+          float rim=step(.89,uvv.y)*pattern;
+          vec2 r=vec2(fract(uvv.x*width/ .8)-.5,(uvv.y-.47)*1.4);
+          float rune=mode<1.5?1.-step(.055,abs(abs(r.x)+abs(r.y)-.26)):
+            mode<2.5?1.-step(.055,abs(length(r)-.23)):
+            1.-step(.055,abs(abs(r.x)-abs(r.y)));
+          rune*=step(.20,uvv.y)*(1.-step(.77,uvv.y));
+          float a=max(rim,rune);float brightness=mode<1.5?1.:mode<2.5?.72:.47;
+          gl_FragColor=vec4(hue*brightness*(.5+lit*1.4),a*(.58+.42*lit));}`,
+      });
+      mesh(new T.PlaneGeometry(p.width, .52), face, p.x, p.y-.16, p.depth/2+.025, group);
+    }
     return { ...p, group, edge };
   });
   // A radial, warm pool in the actual XY collision plane. No textures.
@@ -169,7 +209,8 @@
   const lantern = new T.Group();
   keeper.add(lantern);
   lantern.position.set(0.64, 0.85, 0.1);
-  box(0.2, 0.3, 0.19, gold, 0, 0, 0, lantern);
+  const lanternMaterial = gold.clone();
+  box(0.2, 0.3, 0.19, lanternMaterial, 0, 0, 0, lantern);
   box(0.27, 0.055, 0.25, dark, 0, 0.18, 0, lantern);
   box(0.26, 0.05, 0.24, dark, 0, -0.18, 0, lantern);
   mesh(new T.TorusGeometry(0.1, 0.02, 4, 8), dark, 0, 0.25, 0, lantern);
@@ -368,8 +409,35 @@
         0.1,
         group,
       );
-    return { ...f, group, core, taken: false, index: i };
+    const lock = mesh(new T.TorusGeometry(.24, .025, 4, 12),
+      new T.MeshBasicMaterial({ color: palette[f.color] || 0xffffff }), 0, 0, .12, group);
+    lock.visible = false;
+    return { ...f, group, core, glow, lock, taken: false, index: i };
   });
+  const signs = (level.signs || []).map((sign) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024; canvas.height = 100;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#10182ddd"; ctx.fillRect(0, 0, 1024, 100);
+    ctx.strokeStyle = "#7186a1"; ctx.strokeRect(2, 2, 1020, 96);
+    ctx.font = "bold 34px Arial"; ctx.textAlign = "center";
+    ctx.fillStyle = "#e4ebed"; ctx.fillText(sign.text, 512, 62);
+    const sprite = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(canvas), depthTest: false }));
+    sprite.position.set(sign.x, sign.y, 0); sprite.scale.set(7.5, .73, 1);
+    scene.add(sprite); return sprite;
+  });
+  const nextButton = document.createElement("button");
+  nextButton.id = "next-level"; nextButton.className = "secondary"; nextButton.hidden = true;
+  nextButton.textContent = "Next: EMBER 01 →";
+  $("secondary").after(nextButton);
+  nextButton.onclick = () => {
+    if (state === "complete") sessionStorage.setItem("lanternfall-next-lives", String(lives));
+    const url = new URL(location.href); url.searchParams.set("level", "ember01"); location.href = url.href;
+  };
+  if (prismatic) {
+    document.querySelector(".location .eyebrow").textContent = "WORLD 02 / THE PRISMATIC CROSSING";
+    document.querySelector(".location strong").innerHTML = "EMBER <small>01</small>";
+  }
   let audio = null,
     hum = null;
   function startAudio() {
@@ -481,6 +549,8 @@
       lives = 3;
       deaths = 0;
     }
+    lanternColor = "gold";
+    switchCooldown = 0;
     fuel = level.fuel.capacity;
     elapsed = 0;
     collected = 0;
@@ -522,6 +592,7 @@
     $("screen").hidden = playing;
     if (hum)
       hum.gain.setTargetAtTime(playing ? 0.012 : 0.004, audio.currentTime, 0.2);
+    nextButton.hidden = prismatic || !["paused", "complete"].includes(next);
     if (playing) return;
     $("toast").style.opacity = 0;
     toastTime = 0;
@@ -560,7 +631,7 @@
         "Rekindle lantern",
       ],
       complete: [
-        "WORLD 01 / VESPER",
+        prismatic ? "WORLD 02 / EMBER" : "WORLD 01 / VESPER",
         "A LIGHT<span>RETURNS</span>",
         "THE SHORE REMEMBERS",
         "The lighthouse is burning again.<br>For tonight, the sea has lost.",
@@ -590,6 +661,11 @@
       return;
     }
     resetLevel(state !== "dead");
+    if (prismatic && state === "title") {
+      const carried = Number(sessionStorage.getItem("lanternfall-next-lives"));
+      if (carried >= 1 && carried <= 3) lives = carried;
+      sessionStorage.removeItem("lanternfall-next-lives");
+    }
     setState("playing");
     notify("AIM AT THE STONE. JUMP INTO THE LIGHT.", 4);
   };
@@ -612,6 +688,14 @@
     if (e.repeat) return;
     if (e.code === "Escape" || e.code === "KeyP") {
       pause();
+      return;
+    }
+    if (state === "playing" && ["KeyQ", "Digit1", "Digit2", "Digit3"].includes(e.code)) {
+      const next = e.code === "KeyQ" ? colors[(colors.indexOf(lanternColor)+1)%3] : colors[Number(e.code.slice(-1))-1];
+      if (switchCooldown <= 0 && next !== lanternColor) {
+        lanternColor = next;
+        switchCooldown = .5;
+      }
       return;
     }
     keys.add(e.code);
@@ -644,6 +728,7 @@
   function tick(dt) {
     if (state !== "playing") return;
     elapsed += dt;
+    switchCooldown = Math.max(0, switchCooldown - dt);
     fuel = Math.max(0, fuel - level.fuel.drain * dt);
     updateAim();
     const direction =
@@ -675,7 +760,7 @@
           player.x - 0.22 < p.x + p.width / 2 &&
           oldY >= p.y - 0.035 &&
           player.y <= p.y &&
-          isLit(player.x, p.y)
+          isLit(player.x, p.y) && matches(p.color)
         ) {
           player.y = p.y;
           player.vy = 0;
@@ -689,7 +774,7 @@
       }
     }
     for (const f of fireflies) {
-      if (!f.taken && Math.hypot(player.x - f.x, player.y + 0.8 - f.y) < 0.85) {
+      if (!f.taken && matches(f.color) && Math.hypot(player.x - f.x, player.y + 0.8 - f.y) < 0.85) {
         f.taken = true;
         f.group.visible = false;
         collected++;
@@ -716,6 +801,16 @@
   function draw(dt) {
     simTime += dt;
     uniforms.clock.value = simTime;
+    uniforms.activeMode.value = colors.indexOf(lanternColor) + 1;
+    uniforms.tint.value.set(palette[lanternColor]);
+    warm.color.set(palette[lanternColor]);
+    beam.material.color.set(palette[lanternColor]);
+    haloMat.uniforms.gold.value.set(lanternColor === "gold" ? 0xf5a623 : palette[lanternColor]);
+    personalHalo.material.uniforms.gold.value.copy(haloMat.uniforms.gold.value);
+    lanternMaterial.color.set(palette[lanternColor]);
+    lanternMaterial.emissive.set(lanternColor === "gold" ? 0xffa622 : palette[lanternColor]);
+    keeperTrail.forEach((t) => t.material.color.set(palette[lanternColor]));
+    signs.forEach((s) => { s.visible = state !== "title"; });
     const title = state === "title";
     const tx = title ? 34 : Math.max(3.5, Math.min(40, player.x + 4)),
       ty = title ? 2 : Math.max(1.5, player.y * 0.35 + 1.8);
@@ -769,6 +864,13 @@
     fireflies.forEach((f) => {
       f.group.position.y = f.y + Math.sin(simTime * 2.2 + f.index) * 0.12;
       f.core.rotation.y = simTime;
+      const locked = !matches(f.color);
+      f.lock.visible = locked;
+      f.core.material.emissiveIntensity = locked ? .15 : 2;
+      f.core.material.color.set(f.color && f.color !== "any" ? palette[f.color] : 0x72ffe0);
+      f.core.material.emissive.copy(f.core.material.color);
+      f.glow.visible = !locked;
+      f.glow.material.uniforms.gold.value.copy(f.core.material.color);
     });
     mist.forEach(({ mesh: cloud, speed }, i) => {
       cloud.position.x += dt * speed;
@@ -799,6 +901,9 @@
         : fuel < 20
           ? "LOW LIGHT — SEEK FIREFLIES"
           : "YOUR LANTERN MAKES STONE REAL";
+    $("lantern-color").textContent = lanternColor.toUpperCase();
+    $("lantern-color").dataset.color = lanternColor;
+    $("lantern-color").style.setProperty("--light", "#"+palette[lanternColor].toString(16).padStart(6,"0"));
     $("flies").textContent = `✧ ${collected} / ${fireflies.length}`;
     $("lives").textContent = "Ⅰ".repeat(lives);
     $("clock").textContent = formatTime(elapsed);
@@ -820,10 +925,15 @@
   resetLevel(true);
   setState("title");
   requestAnimationFrame(frame);
-  // Read-only snapshots for reproducible browser QA. No gameplay cheats or query flags.
+  // Read-only snapshots for reproducible browser QA. No gameplay state writes.
   window.Lanternfall = {
     snapshot: () => ({
       state,
+      level: level.id,
+      lanternColor,
+      switchCooldown,
+      solid: platforms.map((p) => isLit(p.x, p.y) && matches(p.color)),
+      fireflies: fireflies.map((f) => ({ taken: f.taken, locked: !matches(f.color) })),
       player: { ...player },
       fuel,
       elapsed,
