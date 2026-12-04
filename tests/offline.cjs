@@ -1,0 +1,87 @@
+// Optional Playwright smoke test: direct file://, network disabled, real animation frames.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
+  });
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+    offline: true,
+  });
+  const errors = [],
+    requests = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url())) requests.push(r.url());
+  });
+  await page.addInitScript(() => {
+    const Original = window.AudioContext;
+    window.AudioContext = class extends Original {
+      constructor(...args) {
+        super(...args);
+        window.__audio = this;
+        window.__oscillators = 0;
+      }
+      createOscillator() {
+        window.__oscillators++;
+        return super.createOscillator();
+      }
+    };
+  });
+  require("node:fs").mkdirSync("artifacts", { recursive: true });
+  const start = Date.now();
+  await page.goto(
+    require("node:url").pathToFileURL(
+      require("node:path").resolve("index.html"),
+    ).href,
+  );
+  await page.waitForFunction(
+    () => window.Lanternfall?.snapshot().render.calls > 0,
+  );
+  const startup = Date.now() - start;
+  await page.screenshot({ path: "artifacts/offline-title.png" });
+  await page.click("#primary");
+  await page.waitForTimeout(200);
+  await page.keyboard.down("KeyD");
+  await page.waitForTimeout(240);
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(150);
+  await page.keyboard.up("Space");
+  await page.keyboard.up("KeyD");
+  const s = await page.evaluate(() => Lanternfall.snapshot());
+  assert.equal(s.state, "playing");
+  assert.ok(s.player.x > 0);
+  assert.ok(s.player.y > 0);
+  assert.ok(s.fuel < 100);
+  const audio = await page.evaluate(() => ({
+    state: __audio.state,
+    oscillators: __oscillators,
+  }));
+  assert.equal(audio.state, "running");
+  assert.ok(audio.oscillators >= 3);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: "artifacts/offline-1080p.png" });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(requests, []);
+  console.log(
+    JSON.stringify(
+      {
+        offlineFirstRenderedFrameMs: startup,
+        realTimeMovement: s.player,
+        webAudio: audio,
+        errors,
+        networkRequests: requests,
+        canvas: await page.evaluate(() => ({
+          width: document.querySelector("canvas").clientWidth,
+          height: document.querySelector("canvas").clientHeight,
+        })),
+      },
+      null,
+      2,
+    ),
+  );
+  await browser.close();
+})();

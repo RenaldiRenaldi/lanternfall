@@ -44,3 +44,17 @@ See [BUILD-LOG.md](BUILD-LOG.md) for verification and remaining work.
 ## License
 
 Original game code: MIT, see LICENSE. Three.js: MIT, see vendor/THREE-LICENSE.txt.
+
+Optional browser checks (Playwright is only a development dependency):
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/browser.cjs http://127.0.0.1:8000
+node tests/offline.cjs
+```
+
+Set `CHROMIUM_PATH` to use an existing Chromium binary. QA screenshots are written
+to ignored `artifacts/`. The first test drives real keyboard/mouse inputs with a
+controlled animation clock; the offline smoke test uses real animation frames
+with browser networking disabled.

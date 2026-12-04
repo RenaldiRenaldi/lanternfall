@@ -202,7 +202,7 @@
   }
   const starPositions = [];
   for (let i = 0; i < 220; i++)
-    starPositions.push(rand() * 160 - 50, rand() * 36 + 3, -28 - rand() * 25);
+    starPositions.push(rand() * 160 - 50, rand() * 18 - 5, -28 - rand() * 25);
   const starGeo = new T.BufferGeometry();
   starGeo.setAttribute(
     "position",
@@ -213,10 +213,10 @@
       starGeo,
       new T.PointsMaterial({
         color: 0xb9c9e4,
-        size: 0.055,
+        size: 1.2,
         transparent: true,
         opacity: 0.65,
-        sizeAttenuation: true,
+        sizeAttenuation: false,
       }),
     ),
   );
@@ -477,6 +477,8 @@
     if (hum)
       hum.gain.setTargetAtTime(playing ? 0.012 : 0.004, audio.currentTime, 0.2);
     if (playing) return;
+    $("toast").style.opacity = 0;
+    toastTime = 0;
     $("results").hidden = true;
     $("secondary").hidden = next === "title";
     $("instructions").hidden = next !== "title";
