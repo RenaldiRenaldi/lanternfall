@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0B1026">
+<meta name="description" content="A tiny night platformer. Aim your lantern. Make stone real. Reach the lighthouse.">
+<link rel="icon" href="data:,">
+<title>LANTERNFALL — Vesper</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game" aria-label="Lanternfall game"></main>
+<div id="vignette"></div>
+<header id="hud" hidden>
+ <div class="location"><span class="eyebrow">WORLD 01 / THE DROWNED SHORE</span><strong>VESPER <small>01</small></strong></div>
+ <div class="fuel-block"><div class="fuel-label"><span>✦ LIGHT</span><b id="fuel-number">100</b></div><div class="fuel-track"><div id="fuel-bar"></div></div><span id="fuel-status">YOUR LANTERN MAKES STONE REAL</span></div>
+ <div class="counters"><span id="flies">✧ 0 / 8</span><span id="lives">III</span><button id="pause-button" aria-label="Pause">Ⅱ</button></div>
+</header>
+<div id="play-footer" hidden><span>A D <i>move</i> <em>·</em> SPACE <i>jump</i> <em>·</em> MOUSE <i>cast light</i></span><span id="clock">00:00</span></div>
+<div id="toast" role="status"></div>
+<section id="screen" class="screen">
+ <div class="intro-line"><span class="line"></span>A SMALL LIGHT. A LONG WAY HOME.</div>
+ <div class="screen-copy"><p class="eyebrow" id="screen-kicker">A NIGHTFALL PLATFORMER</p><h1 id="screen-title">LANTERN<span>FALL</span></h1><p id="screen-rule">LIGHT IS THE PATH</p><p id="screen-description">The sea took the roads.<br>Carry their light back to the lighthouse.</p>
+ <div id="results" hidden></div>
+ <button class="primary" id="primary">Enter the night <span>→</span></button>
+ <button class="secondary" id="secondary" hidden>Return to title</button>
+ <div id="instructions"><div><b>A / D</b><span>MOVE</span></div><div><b>SPACE</b><span>JUMP</span></div><div><b>MOUSE</b><span>AIM LIGHT</span></div></div>
+ <p class="fine" id="screen-note">Stone wakes in your lantern’s glow. Fireflies keep it burning.</p>
+ </div>
+ <div class="screen-bottom"><span>01 — VESPER</span><span>HEADPHONES RECOMMENDED <i>•</i> ESC TO PAUSE</span><span>OPENGAME JAM / 2026</span></div>
+</section>
+<div id="error" hidden></div>
+<script src="vendor/three.min.js"></script><script src="levels/bundle.js"></script><script src="game.js"></script>
+</body></html>
