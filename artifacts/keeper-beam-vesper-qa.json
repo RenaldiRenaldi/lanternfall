@@ -3,6 +3,127 @@
   "win": {
     "state": "complete",
     "level": "vesper-01",
+    "world": "VESPER",
+    "upgrades": {
+      "capacity": 0,
+      "radius": 0,
+      "magnet": 0
+    },
+    "effects": {
+      "capacity": 100,
+      "radius": 3.8,
+      "magnet": 0.85
+    },
+    "bank": 8,
+    "profile": {
+      "unlocked": [
+        "vesper-01",
+        "vesper02"
+      ],
+      "bank": 8,
+      "banked": [
+        "vesper-01:0",
+        "vesper-01:1",
+        "vesper-01:2",
+        "vesper-01:3",
+        "vesper-01:4",
+        "vesper-01:5",
+        "vesper-01:6",
+        "vesper-01:7"
+      ],
+      "upgrades": {
+        "capacity": 0,
+        "radius": 0,
+        "magnet": 0
+      },
+      "autoAdvance": false,
+      "muted": false,
+      "bestWorlds": {},
+      "bestTotal": {
+        "bestTime": null,
+        "bestScore": 0
+      },
+      "runWorlds": {
+        "VESPER": {
+          "time": 9.633333333333427,
+          "score": 2300
+        }
+      },
+      "runLevels": {
+        "vesper-01": {
+          "time": 9.633333333333427,
+          "score": 2300
+        }
+      },
+      "runTime": 9.633333333333427,
+      "runScore": 2300
+    },
+    "hazards": {
+      "wisps": [],
+      "winds": [],
+      "crumble": [
+        {
+          "index": 0,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 1,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 2,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 3,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 4,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 5,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 6,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 7,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 8,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 9,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        }
+      ]
+    },
     "lanternColor": "gold",
     "switchCooldown": 0,
     "solid": [
@@ -63,7 +184,7 @@
       "landSquash": 0.04000000000000001
     },
     "fuel": 95.67999999999932,
-    "elapsed": 9.716666666666756,
+    "elapsed": 9.633333333333427,
     "collected": 8,
     "lives": 3,
     "lit": [

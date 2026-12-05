@@ -5,6 +5,83 @@
   "lockedWrong": {
     "state": "playing",
     "level": "ember01",
+    "world": "EMBER",
+    "upgrades": {
+      "capacity": 0,
+      "radius": 0,
+      "magnet": 0
+    },
+    "effects": {
+      "capacity": 100,
+      "radius": 3.8,
+      "magnet": 0.85
+    },
+    "bank": 0,
+    "profile": {
+      "unlocked": [
+        "vesper-01"
+      ],
+      "bank": 0,
+      "banked": [],
+      "upgrades": {
+        "capacity": 0,
+        "radius": 0,
+        "magnet": 0
+      },
+      "autoAdvance": false,
+      "muted": false,
+      "bestWorlds": {},
+      "bestTotal": {
+        "bestTime": null,
+        "bestScore": 0
+      },
+      "runWorlds": {},
+      "runLevels": {},
+      "runTime": 0,
+      "runScore": 0
+    },
+    "hazards": {
+      "wisps": [],
+      "winds": [],
+      "crumble": [
+        {
+          "index": 0,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 1,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 2,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 3,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 4,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 5,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        }
+      ]
+    },
     "lanternColor": "gold",
     "switchCooldown": 0,
     "solid": [
@@ -87,6 +164,86 @@
   "matching": {
     "state": "playing",
     "level": "ember01",
+    "world": "EMBER",
+    "upgrades": {
+      "capacity": 0,
+      "radius": 0,
+      "magnet": 0
+    },
+    "effects": {
+      "capacity": 100,
+      "radius": 3.8,
+      "magnet": 0.85
+    },
+    "bank": 2,
+    "profile": {
+      "unlocked": [
+        "vesper-01"
+      ],
+      "bank": 2,
+      "banked": [
+        "ember01:0",
+        "ember01:1"
+      ],
+      "upgrades": {
+        "capacity": 0,
+        "radius": 0,
+        "magnet": 0
+      },
+      "autoAdvance": false,
+      "muted": false,
+      "bestWorlds": {},
+      "bestTotal": {
+        "bestTime": null,
+        "bestScore": 0
+      },
+      "runWorlds": {},
+      "runLevels": {},
+      "runTime": 0,
+      "runScore": 0
+    },
+    "hazards": {
+      "wisps": [],
+      "winds": [],
+      "crumble": [
+        {
+          "index": 0,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 1,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 2,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 3,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 4,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 5,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        }
+      ]
+    },
     "lanternColor": "gold",
     "switchCooldown": 0,
     "solid": [
@@ -169,6 +326,86 @@
   "wrong": {
     "state": "playing",
     "level": "ember01",
+    "world": "EMBER",
+    "upgrades": {
+      "capacity": 0,
+      "radius": 0,
+      "magnet": 0
+    },
+    "effects": {
+      "capacity": 100,
+      "radius": 3.8,
+      "magnet": 0.85
+    },
+    "bank": 2,
+    "profile": {
+      "unlocked": [
+        "vesper-01"
+      ],
+      "bank": 2,
+      "banked": [
+        "ember01:0",
+        "ember01:1"
+      ],
+      "upgrades": {
+        "capacity": 0,
+        "radius": 0,
+        "magnet": 0
+      },
+      "autoAdvance": false,
+      "muted": false,
+      "bestWorlds": {},
+      "bestTotal": {
+        "bestTime": null,
+        "bestScore": 0
+      },
+      "runWorlds": {},
+      "runLevels": {},
+      "runTime": 0,
+      "runScore": 0
+    },
+    "hazards": {
+      "wisps": [],
+      "winds": [],
+      "crumble": [
+        {
+          "index": 0,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 1,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 2,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 3,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 4,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 5,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        }
+      ]
+    },
     "lanternColor": "teal",
     "switchCooldown": 0.44999999999999984,
     "solid": [
@@ -251,6 +488,86 @@
   "falling": {
     "state": "playing",
     "level": "ember01",
+    "world": "EMBER",
+    "upgrades": {
+      "capacity": 0,
+      "radius": 0,
+      "magnet": 0
+    },
+    "effects": {
+      "capacity": 100,
+      "radius": 3.8,
+      "magnet": 0.85
+    },
+    "bank": 2,
+    "profile": {
+      "unlocked": [
+        "vesper-01"
+      ],
+      "bank": 2,
+      "banked": [
+        "ember01:0",
+        "ember01:1"
+      ],
+      "upgrades": {
+        "capacity": 0,
+        "radius": 0,
+        "magnet": 0
+      },
+      "autoAdvance": false,
+      "muted": false,
+      "bestWorlds": {},
+      "bestTotal": {
+        "bestTime": null,
+        "bestScore": 0
+      },
+      "runWorlds": {},
+      "runLevels": {},
+      "runTime": 0,
+      "runScore": 0
+    },
+    "hazards": {
+      "wisps": [],
+      "winds": [],
+      "crumble": [
+        {
+          "index": 0,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 1,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 2,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 3,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 4,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 5,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        }
+      ]
+    },
     "lanternColor": "teal",
     "switchCooldown": 0.14999999999999927,
     "solid": [
@@ -333,6 +650,99 @@
   "win": {
     "state": "complete",
     "level": "ember01",
+    "world": "EMBER",
+    "upgrades": {
+      "capacity": 0,
+      "radius": 0,
+      "magnet": 0
+    },
+    "effects": {
+      "capacity": 100,
+      "radius": 3.8,
+      "magnet": 0.85
+    },
+    "bank": 4,
+    "profile": {
+      "unlocked": [
+        "vesper-01",
+        "ember02"
+      ],
+      "bank": 4,
+      "banked": [
+        "ember01:0",
+        "ember01:1",
+        "ember01:2",
+        "ember01:3"
+      ],
+      "upgrades": {
+        "capacity": 0,
+        "radius": 0,
+        "magnet": 0
+      },
+      "autoAdvance": false,
+      "muted": false,
+      "bestWorlds": {},
+      "bestTotal": {
+        "bestTime": null,
+        "bestScore": 0
+      },
+      "runWorlds": {
+        "EMBER": {
+          "time": 7.058333333333474,
+          "score": 1900
+        }
+      },
+      "runLevels": {
+        "ember01": {
+          "time": 7.058333333333474,
+          "score": 1900
+        }
+      },
+      "runTime": 7.058333333333474,
+      "runScore": 1900
+    },
+    "hazards": {
+      "wisps": [],
+      "winds": [],
+      "crumble": [
+        {
+          "index": 0,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 1,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 2,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 3,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 4,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 5,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        }
+      ]
+    },
     "lanternColor": "rose",
     "switchCooldown": 0,
     "solid": [

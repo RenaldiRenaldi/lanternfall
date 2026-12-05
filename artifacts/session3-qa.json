@@ -1,0 +1,492 @@
+{
+  "levels": 24,
+  "cleanRuns": [
+    {
+      "id": "vesper-01",
+      "fuel": 95.68,
+      "fireflies": 8,
+      "elapsed": 9.62,
+      "render": {
+        "calls": 118,
+        "triangles": 1778
+      }
+    },
+    {
+      "id": "vesper02",
+      "fuel": 95.95,
+      "fireflies": 5,
+      "elapsed": 6.27,
+      "render": {
+        "calls": 124,
+        "triangles": 1814
+      }
+    },
+    {
+      "id": "vesper03",
+      "fuel": 96.05,
+      "fireflies": 5,
+      "elapsed": 6.19,
+      "render": {
+        "calls": 124,
+        "triangles": 1814
+      }
+    },
+    {
+      "id": "vesper04",
+      "fuel": 96,
+      "fireflies": 5,
+      "elapsed": 6.33,
+      "render": {
+        "calls": 142,
+        "triangles": 2010
+      }
+    },
+    {
+      "id": "vesper05",
+      "fuel": 96.21,
+      "fireflies": 5,
+      "elapsed": 6.48,
+      "render": {
+        "calls": 142,
+        "triangles": 2010
+      }
+    },
+    {
+      "id": "vesper06",
+      "fuel": 95.97,
+      "fireflies": 5,
+      "elapsed": 6.27,
+      "render": {
+        "calls": 141,
+        "triangles": 1998
+      }
+    },
+    {
+      "id": "vesper07",
+      "fuel": 96.27,
+      "fireflies": 5,
+      "elapsed": 6.53,
+      "render": {
+        "calls": 142,
+        "triangles": 2010
+      }
+    },
+    {
+      "id": "vesper08",
+      "fuel": 95.87,
+      "fireflies": 5,
+      "elapsed": 6.28,
+      "render": {
+        "calls": 140,
+        "triangles": 1986
+      }
+    },
+    {
+      "id": "ember01",
+      "fuel": 145.57,
+      "fireflies": 4,
+      "elapsed": 5.38,
+      "render": {
+        "calls": 120,
+        "triangles": 1760
+      }
+    },
+    {
+      "id": "ember02",
+      "fuel": 145.36,
+      "fireflies": 5,
+      "elapsed": 6.28,
+      "render": {
+        "calls": 132,
+        "triangles": 2174
+      }
+    },
+    {
+      "id": "ember03",
+      "fuel": 145.36,
+      "fireflies": 5,
+      "elapsed": 6.21,
+      "render": {
+        "calls": 132,
+        "triangles": 2174
+      }
+    },
+    {
+      "id": "ember04",
+      "fuel": 145.57,
+      "fireflies": 5,
+      "elapsed": 6.46,
+      "render": {
+        "calls": 132,
+        "triangles": 2174
+      }
+    },
+    {
+      "id": "ember05",
+      "fuel": 145.33,
+      "fireflies": 5,
+      "elapsed": 6.21,
+      "render": {
+        "calls": 150,
+        "triangles": 2370
+      }
+    },
+    {
+      "id": "ember06",
+      "fuel": 145.57,
+      "fireflies": 5,
+      "elapsed": 6.44,
+      "render": {
+        "calls": 150,
+        "triangles": 2370
+      }
+    },
+    {
+      "id": "ember07",
+      "fuel": 145.28,
+      "fireflies": 5,
+      "elapsed": 6.27,
+      "render": {
+        "calls": 150,
+        "triangles": 2370
+      }
+    },
+    {
+      "id": "ember08",
+      "fuel": 145.31,
+      "fireflies": 5,
+      "elapsed": 6.31,
+      "render": {
+        "calls": 150,
+        "triangles": 2370
+      }
+    },
+    {
+      "id": "solenne01",
+      "fuel": 141.87,
+      "fireflies": 5,
+      "elapsed": 7.24,
+      "render": {
+        "calls": 172,
+        "triangles": 2744
+      }
+    },
+    {
+      "id": "solenne02",
+      "fuel": 126.36,
+      "fireflies": 5,
+      "elapsed": 7.33,
+      "render": {
+        "calls": 190,
+        "triangles": 2940
+      }
+    },
+    {
+      "id": "solenne03",
+      "fuel": 141.84,
+      "fireflies": 5,
+      "elapsed": 7.21,
+      "render": {
+        "calls": 170,
+        "triangles": 2720
+      }
+    },
+    {
+      "id": "solenne04",
+      "fuel": 126.17,
+      "fireflies": 5,
+      "elapsed": 7.51,
+      "render": {
+        "calls": 172,
+        "triangles": 2744
+      }
+    },
+    {
+      "id": "solenne05",
+      "fuel": 141.92,
+      "fireflies": 5,
+      "elapsed": 7.26,
+      "render": {
+        "calls": 187,
+        "triangles": 2906
+      }
+    },
+    {
+      "id": "solenne06",
+      "fuel": 141.73,
+      "fireflies": 5,
+      "elapsed": 7.27,
+      "render": {
+        "calls": 167,
+        "triangles": 2686
+      }
+    },
+    {
+      "id": "solenne07",
+      "fuel": 141.73,
+      "fireflies": 5,
+      "elapsed": 7.33,
+      "render": {
+        "calls": 185,
+        "triangles": 2882
+      }
+    },
+    {
+      "id": "solenne08",
+      "fuel": 141.84,
+      "fireflies": 5,
+      "elapsed": 7.05,
+      "render": {
+        "calls": 187,
+        "triangles": 2896
+      }
+    }
+  ],
+  "worldShares": {
+    "VESPER": {
+      "levels": 8,
+      "colored": 0,
+      "platforms": 59,
+      "share": 0
+    },
+    "EMBER": {
+      "levels": 8,
+      "colored": 17,
+      "platforms": 55,
+      "share": 30.9
+    },
+    "SOLENNE": {
+      "levels": 8,
+      "colored": 24,
+      "platforms": 64,
+      "share": 37.5
+    }
+  },
+  "shopBanks": [
+    43,
+    40,
+    68
+  ],
+  "fallbackStorage": true,
+  "crumble": true,
+  "wispHit": {
+    "state": "playing",
+    "level": "ember02",
+    "world": "EMBER",
+    "upgrades": {
+      "capacity": 0,
+      "radius": 0,
+      "magnet": 0
+    },
+    "effects": {
+      "capacity": 100,
+      "radius": 3.8,
+      "magnet": 0.85
+    },
+    "bank": 4,
+    "profile": {
+      "unlocked": [
+        "vesper-01"
+      ],
+      "bank": 4,
+      "banked": [
+        "ember02:0",
+        "ember02:1",
+        "ember02:2",
+        "ember02:3"
+      ],
+      "upgrades": {
+        "capacity": 0,
+        "radius": 0,
+        "magnet": 0
+      },
+      "autoAdvance": false,
+      "muted": false,
+      "bestWorlds": {},
+      "bestTotal": {
+        "bestTime": null,
+        "bestScore": 0
+      },
+      "runWorlds": {},
+      "runLevels": {},
+      "runTime": 0,
+      "runScore": 0
+    },
+    "hazards": {
+      "wisps": [
+        {
+          "x": 21.71731754913391,
+          "y": 4.374733189759817,
+          "invulnerable": 1
+        }
+      ],
+      "winds": [],
+      "crumble": [
+        {
+          "index": 0,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 1,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 2,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 3,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 4,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 5,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        },
+        {
+          "index": 6,
+          "time": 0,
+          "crumbled": false,
+          "alpha": 1
+        }
+      ]
+    },
+    "lanternColor": "teal",
+    "switchCooldown": 0,
+    "solid": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "fireflies": [
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": true,
+        "locked": true
+      },
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": true,
+        "locked": false
+      },
+      {
+        "taken": false,
+        "locked": false
+      }
+    ],
+    "player": {
+      "x": 21.350972222222108,
+      "y": 2.9300000000000006,
+      "vx": -5.2,
+      "vy": 4.200000000000002,
+      "grounded": false,
+      "coyote": 0,
+      "buffer": 0,
+      "facing": 1,
+      "landSquash": 0
+    },
+    "fuel": 83.79999999999981,
+    "elapsed": 4.475000000000012,
+    "collected": 4,
+    "lives": 3,
+    "lit": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "pool": {
+      "x": 23.918582922210547,
+      "y": 2.713140432594648
+    },
+    "camera": {
+      "x": 24.004142615674315,
+      "y": 2.5302999355699205
+    },
+    "light": {
+      "beamTint": 60866,
+      "sourceTint": 60866,
+      "rimTint": 60866,
+      "lanternPosition": [
+        22.05728869866002,
+        4.024687708784124,
+        0.051744519992906635
+      ],
+      "beamOrigin": [
+        22.057289123535156,
+        4.024687588214874,
+        0.05174452066421509
+      ]
+    },
+    "render": {
+      "calls": 136,
+      "triangles": 2206
+    }
+  },
+  "wind": {
+    "control": {
+      "launch": 10.935972222222214,
+      "start": 11.225972222222216,
+      "end": 13.83597222222224,
+      "wind": 0
+    },
+    "wind": {
+      "launch": 10.935972222222214,
+      "start": 11.262430555555547,
+      "end": 14.481722222222194,
+      "wind": 1
+    }
+  },
+  "leaderboard": true,
+  "upgradeTiers": true,
+  "screenRenders": {
+    "world-select": {
+      "calls": 149,
+      "triangles": 2032
+    },
+    "shop": {
+      "calls": 115,
+      "triangles": 1718
+    },
+    "solenne-play": {
+      "calls": 179,
+      "triangles": 2824
+    },
+    "leaderboard": {
+      "calls": 161,
+      "triangles": 2562
+    }
+  },
+  "render": {
+    "calls": 187,
+    "triangles": 2896
+  }
+}
