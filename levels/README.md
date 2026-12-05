@@ -43,8 +43,9 @@ EMBER has 55 platforms total and 17 colour platforms (30.9%). EMBER 01 has
 2/6 (33.3%), unchanged. Every later EMBER level has colour-locked fireflies;
 gloom wisps first appear in EMBER 02.
 
-SOLENNE has 56 platforms total and 21 coloured platforms (37.5%), using all
-three colours and ANY stone. Its later levels sequence colours across a jump.
+SOLENNE has 64 platforms total and 24 coloured platforms (37.5%), with all
+three colours and ANY stone in every level. Its later levels sequence colours
+across a jump.
 Crumbling stone appears only in SOLENNE. The lighthouse and goal frame every
 crossing.
 
@@ -58,11 +59,11 @@ and 55 in SOLENNE.
 
 Fireflies collected across completed levels form a run-wide bank. It resets
 when starting a new game. The shop appears at each world's end and offers three
-upgrade lines, three paid tiers per line. The intended price curve is 6, 12,
-and 20 fireflies for tiers 1–3. A full world with five pickups per level yields
-about 40 banked fireflies, enough for two early upgrades or one top tier and
-one early tier. Upgrade effects and magnet pickup radius increases by +60%, +120%, and +200% over the base
-firefly radius (0.85 units).
+upgrade lines, three paid tiers per line. The price curve is 6, 12,
+and 20 fireflies for tiers 1–3. Capacity is 100/125/150/175 LIGHT (base plus
+three paid tiers); lit radius is 3.8/4.2/4.6/5.0 units. Magnet pickup radii
+are 0.85 base, then 1.36 (+60%), 1.87 (+120%), and 2.55 (+200%) units. A full world with five pickups per level yields
+about 40 banked fireflies, enough for two early upgrades or one early tier. The shop shows current tier, next effect, and price before purchase.
 
 Leaderboard score is additive per completed level: 1000 completion points,
 up to 500 time points from the chart target (500 at or under target, otherwise
@@ -74,4 +75,4 @@ After editing JSON, run `python3 tools/pack-levels.py` and commit the JSON and
 static hosting need no runtime JSON fetch. Packing keeps VESPER first, then
 sorts the remaining source files by name. The engine defaults to the original
 VESPER ID; `?level=<id>` loads any packed level, and unknown IDs fall back to
-VESPER.
+VESPER. `?level=vesper01` aliases the preserved original `vesper-01` ID.
