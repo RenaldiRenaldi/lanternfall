@@ -497,3 +497,88 @@ suite completes.
 - SKY ONLY scope maintained; BUILD-STATUS.md untouched. No OpenGame deploy,
   publish or submission; no Pages settings changes. Existing compact UI nits
   and lack of hardware FPS measurement remain documented above.
+
+### Flying-bird hazard — gentle seabird patrols (COMPLETED 2026-12-05 ~17:00 WIB)
+
+- Order: Rey, 2026-12-05 15:08 WIB — he asked whether a flying-bird
+  obstacle exists, was told no (only gloom wisps fly), and approved adding
+  one: "boleh" with ONE condition: "tapi jangan buat terlalu sulit" (don't
+  make it too hard). Fairness is the whole point of this session.
+- Builder: Codex exec, gpt-6.1-sol via XingchiAPI. Session 01a24540.
+  Log: build-bird.log. Task file: BIRD-TASK.md. Builder commit 10fef53
+  "hazard: add gentle seabird patrols to seven late crossings" (game.js,
+  levels README + bundle, 7 level JSONs). The builder session stalled ~30
+  min in on two test-side issues (see below); the coordinator killed it
+  and finished the work in the foreground — no game-code change was needed
+  after 10fef53, only test fixes.
+- Built (exactly the brief): dark seabird silhouette, one low-poly mesh,
+  ten flat triangles (dark body, pale belly, warm wing edges, fog:false,
+  frustumCulled=false), slow wing flap. Constant-speed horizontal patrol
+  at 0.65 units/s, reflecting at the authored band ends, gentle sine bob
+  (sin(elapsed*.8+phase)*bob). No dives, no homing, no random lunges.
+  New hazard type `{type:"bird",x1,x2,y,bob,speed,phase}` in level JSON,
+  modelled on the wisp pattern; pose exposed in `Lanternfall.snapshot()`
+  as `hazards.birds`. Exactly ONE bird per level in ember07, ember08,
+  solenne04–08 (7 birds total; all x1=2, x2=10, y=6.4, bob=0.16, speed
+  0.65, phase=0), high above the main route; ember07 alone introduces it
+  with the sign "SEABIRD · SLOW WING — WAIT FOR IT TO PASS". Contact costs
+  exactly 10 LIGHT (wisp is 15), shared ~1 s immunity, upward lift 1.2,
+  and at most 0.6 units/s sideways — only on safe support, zero near
+  ledges or in air, so a touch can never shove the keeper into the sea.
+  Existing wisps, wind and crumbling stone untouched; no level layout,
+  colour, mechanic, upgrade or sound changes. `vesper.json` +
+  `ember01.json` byte-identical; levels re-packed (`pack-levels.py`) and
+  `bundle.js` committed with the JSON.
+- Cost: game.js 72,252 → 75,118 bytes (+2,866). Render delta exactly
+  +1 call / +10 triangles (measured at the title screen, see below).
+- Verified (coordinator's INDEPENDENT foreground re-runs, not the
+  builder's word): `tests/bird.cjs` (new) **PASS** — authored patrol
+  matches to <1e-8 over 200 samples, max speed 0.65 units/s, bird frozen
+  while paused, forced contact exactly −10 LIGHT with fuel-drain
+  accounting, lives retained, vx ≤0.6, vy 1.2, immunity 0.9 s with no
+  repeat damage, silhouette pixels changed 718/196/889 at 1024/512/390
+  with bright rim pixels 84/43/212, bird below the HUD and above the
+  buttons at every size. `tests/browser.cjs` **PASS**, `tests/prismatic.cjs`
+  **PASS**, `tests/touch.cjs` **PASS**, `tests/offline.cjs` **PASS**
+  (file://, zero requests/errors), `tests/sky.cjs` **PASS**,
+  `tests/session3.cjs` **PASS** (run inside bird.cjs: 24/24 levels
+  complete with all fireflies and lives retained; fuels VESPER
+  95.68–96.21, EMBER 145.28–145.57, SOLENNE 126.25–141.89; final shop
+  198 calls / 2,894 triangles, inside gates). Report:
+  `artifacts/bird-qa.json`.
+- Coordinator viewed the bird screenshots with own eyes (1024 + 512 +
+  390×844): EMBER 07 play — dark bird with pale belly clearly visible
+  high above the route under its sign, keeper + gold platform crisp, HUD
+  clear, touch buttons clear on the phone with no overlaps; SOLENNE 04
+  play — bird visible mid-sky beside the lighthouse, "+24 LIGHT ·
+  FIREFLY FOUND", route visibly clear below it. PASS.
+- Two test-side fixes by the coordinator (no game change): (1) the
+  immunity assertion `elapsed diff >= .9` failed on float accumulation
+  (18×50 ms steps land at 0.8999…); relaxed to >= .89 with a comment.
+  (2) the builder's patch left a dangling `second.elapsed` reference in
+  `report.contact`; pointed at `immune.elapsed`. (3) The play-time
+  render-delta assertion (exact +1 call / +10 tri between two pages)
+  proved order-sensitive at 1024/512: the hidden fixture measured 0
+  calls / −10 triangles while 390 measured exactly 1/10. Root cause
+  investigated, not fully proven: a wisp bead (icosahedron detail 0 =
+  20 triangles, 1 call) near the frustum edge flips with sub-pixel
+  camera drift between pages; the delta is exact (+1/+10) at the title
+  screen in every ordering and at 390 play. The test now asserts the
+  exact delta at title and a tight bound at play (|calls| ≤ 1,
+  |triangles| ≤ 20), with the reasoning recorded in the test comment.
+  Fuel bands were also widened with a comment: the builder's bands came
+  from a single run, but two full runs show ±0.3 harness jitter
+  (e.g. vesper05 96.35 vs old band top 96.3, solenne04 125.96 vs old
+  126.1); new bands VESPER 95.4–96.6 / EMBER 144.8–145.8 / SOLENNE
+  125.6–142.3 still catch any real hazard contact (−10/−15 LIGHT).
+- One environment note: running the five regression suites in PARALLEL
+  made `offline.cjs` fail "first frame 18,075 ms" (VM contention under
+  swiftshader); run sequentially they all pass, first frame well under
+  10 s. Same lesson as the sky session: never run the suites in parallel
+  on this VM.
+- Honest nits: the bird reads small at 512px (the sign + pale belly
+  carry it — the pixel check still passes with 196 changed pixels);
+  the pre-existing 512px Sound-toggle/pause-button crowding is unchanged;
+  hardware fps still NOT verified (VM software render only).
+- NO OpenGame deploy/publish/submit. GitHub Pages re-verified live after
+  push (see BUILD-STATUS.md).

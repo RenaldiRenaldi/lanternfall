@@ -1,0 +1,299 @@
+{
+  "390": {
+    "changed": 889,
+    "bright": 212,
+    "point": {
+      "x": 166.8531842639071,
+      "y": 235.53382442333134
+    },
+    "render": {
+      "calls": 66,
+      "triangles": 698
+    },
+    "delta": {
+      "calls": 1,
+      "triangles": 10
+    }
+  },
+  "512": {
+    "changed": 196,
+    "bright": 43,
+    "point": {
+      "x": 243.1938658262326,
+      "y": 75.16230874236875
+    },
+    "render": {
+      "calls": 142,
+      "triangles": 2044
+    },
+    "delta": {
+      "calls": 0,
+      "triangles": -10
+    }
+  },
+  "1024": {
+    "changed": 718,
+    "bright": 84,
+    "point": {
+      "x": 486.3877316524652,
+      "y": 150.3246174847375
+    },
+    "render": {
+      "calls": 142,
+      "triangles": 2044
+    },
+    "delta": {
+      "calls": 0,
+      "triangles": -10
+    }
+  },
+  "horizontalUnitsPerSecond": 0.650000000000016,
+  "contact": {
+    "damage": 10,
+    "vx": 0.6,
+    "vy": 1.2,
+    "immunitySeconds": 0.8999999999999992
+  },
+  "campaign": [
+    {
+      "id": "vesper-01",
+      "fuel": 95.68,
+      "fireflies": 8,
+      "elapsed": 9.62,
+      "render": {
+        "calls": 130,
+        "triangles": 1798
+      }
+    },
+    {
+      "id": "vesper02",
+      "fuel": 96,
+      "fireflies": 5,
+      "elapsed": 6.25,
+      "render": {
+        "calls": 136,
+        "triangles": 1834
+      }
+    },
+    {
+      "id": "vesper03",
+      "fuel": 96.05,
+      "fireflies": 5,
+      "elapsed": 6.19,
+      "render": {
+        "calls": 136,
+        "triangles": 1834
+      }
+    },
+    {
+      "id": "vesper04",
+      "fuel": 95.95,
+      "fireflies": 5,
+      "elapsed": 6.31,
+      "render": {
+        "calls": 154,
+        "triangles": 2030
+      }
+    },
+    {
+      "id": "vesper05",
+      "fuel": 96.21,
+      "fireflies": 5,
+      "elapsed": 6.48,
+      "render": {
+        "calls": 154,
+        "triangles": 2030
+      }
+    },
+    {
+      "id": "vesper06",
+      "fuel": 95.84,
+      "fireflies": 5,
+      "elapsed": 6.31,
+      "render": {
+        "calls": 154,
+        "triangles": 2030
+      }
+    },
+    {
+      "id": "vesper07",
+      "fuel": 96.16,
+      "fireflies": 5,
+      "elapsed": 6.51,
+      "render": {
+        "calls": 152,
+        "triangles": 2006
+      }
+    },
+    {
+      "id": "vesper08",
+      "fuel": 96.05,
+      "fireflies": 5,
+      "elapsed": 6.27,
+      "render": {
+        "calls": 152,
+        "triangles": 2006
+      }
+    },
+    {
+      "id": "ember01",
+      "fuel": 145.33,
+      "fireflies": 4,
+      "elapsed": 5.49,
+      "render": {
+        "calls": 132,
+        "triangles": 1780
+      }
+    },
+    {
+      "id": "ember02",
+      "fuel": 145.39,
+      "fireflies": 5,
+      "elapsed": 6.27,
+      "render": {
+        "calls": 144,
+        "triangles": 2194
+      }
+    },
+    {
+      "id": "ember03",
+      "fuel": 145.28,
+      "fireflies": 5,
+      "elapsed": 6.29,
+      "render": {
+        "calls": 144,
+        "triangles": 2194
+      }
+    },
+    {
+      "id": "ember04",
+      "fuel": 145.55,
+      "fireflies": 5,
+      "elapsed": 6.47,
+      "render": {
+        "calls": 144,
+        "triangles": 2194
+      }
+    },
+    {
+      "id": "ember05",
+      "fuel": 145.33,
+      "fireflies": 5,
+      "elapsed": 6.21,
+      "render": {
+        "calls": 162,
+        "triangles": 2390
+      }
+    },
+    {
+      "id": "ember06",
+      "fuel": 145.57,
+      "fireflies": 5,
+      "elapsed": 6.44,
+      "render": {
+        "calls": 162,
+        "triangles": 2390
+      }
+    },
+    {
+      "id": "ember07",
+      "fuel": 145.31,
+      "fireflies": 5,
+      "elapsed": 6.26,
+      "render": {
+        "calls": 163,
+        "triangles": 2400
+      }
+    },
+    {
+      "id": "ember08",
+      "fuel": 145.44,
+      "fireflies": 5,
+      "elapsed": 6.27,
+      "render": {
+        "calls": 163,
+        "triangles": 2400
+      }
+    },
+    {
+      "id": "solenne01",
+      "fuel": 141.68,
+      "fireflies": 5,
+      "elapsed": 7.35,
+      "render": {
+        "calls": 183,
+        "triangles": 2732
+      }
+    },
+    {
+      "id": "solenne02",
+      "fuel": 126.28,
+      "fireflies": 5,
+      "elapsed": 7.41,
+      "render": {
+        "calls": 199,
+        "triangles": 2904
+      }
+    },
+    {
+      "id": "solenne03",
+      "fuel": 141.79,
+      "fireflies": 5,
+      "elapsed": 7.17,
+      "render": {
+        "calls": 181,
+        "triangles": 2708
+      }
+    },
+    {
+      "id": "solenne04",
+      "fuel": 126.25,
+      "fireflies": 5,
+      "elapsed": 7.54,
+      "render": {
+        "calls": 184,
+        "triangles": 2742
+      }
+    },
+    {
+      "id": "solenne05",
+      "fuel": 141.89,
+      "fireflies": 5,
+      "elapsed": 7.21,
+      "render": {
+        "calls": 199,
+        "triangles": 2904
+      }
+    },
+    {
+      "id": "solenne06",
+      "fuel": 141.79,
+      "fireflies": 5,
+      "elapsed": 7.25,
+      "render": {
+        "calls": 179,
+        "triangles": 2684
+      }
+    },
+    {
+      "id": "solenne07",
+      "fuel": 141.73,
+      "fireflies": 5,
+      "elapsed": 7.32,
+      "render": {
+        "calls": 197,
+        "triangles": 2880
+      }
+    },
+    {
+      "id": "solenne08",
+      "fuel": 141.71,
+      "fireflies": 5,
+      "elapsed": 7.16,
+      "render": {
+        "calls": 197,
+        "triangles": 2870
+      }
+    }
+  ]
+}
