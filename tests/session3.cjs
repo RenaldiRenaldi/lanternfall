@@ -33,6 +33,9 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     assert.equal((await snap()).state,'playing');
   };
   const completeLevel=async({captureAt=null}={})=>{
+    // Navigation auto-starts gameplay while this test owns RAF. Render the
+    // destination camera before projecting aim points or checking visibility.
+    await step();
     const data=await page.evaluate(()=>Lanternfall.levelData());
     let current=0,jumping=false,switched=false;
     await page.keyboard.down('KeyD');
