@@ -109,5 +109,6 @@
       "Gather every firefly",
       "Arrive within 48 seconds"
     ]
-  }
+  },
+  "par": 7
 }

@@ -9,7 +9,7 @@
   },
   "fuel": {
     "capacity": 100,
-    "drain": 3.2,
+    "drain": 4.5,
     "pickup": 24
   },
   "platforms": [
@@ -127,5 +127,6 @@
       "Gather every firefly",
       "Arrive within 55 seconds"
     ]
-  }
+  },
+  "par": 9
 }

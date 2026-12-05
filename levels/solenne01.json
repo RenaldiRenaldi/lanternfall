@@ -9,7 +9,7 @@
   },
   "fuel": {
     "capacity": 100,
-    "drain": 3.2,
+    "drain": 4.5,
     "pickup": 24
   },
   "platforms": [
@@ -125,5 +125,6 @@
       "y": 4.9,
       "text": "CRUMBLING STONE FADES, THEN FALLS AWAY"
     }
-  ]
+  ],
+  "par": 8
 }

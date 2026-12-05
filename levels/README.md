@@ -10,7 +10,8 @@ and platform Y values refer to feet/top.
 
 - `spawn`: starting feet `{x,y}`.
 - `fuel`: capacity, drain per active second, refill per firefly. The baseline
-  remains capacity 100, drain 3.2, pickup 24. No content level changes it.
+  remains capacity 100 before upgrades. VESPER/EMBER retain 3.2/s and +24;
+  SOLENNE uses the measured Session 4a tuning documented in BUILD-LOG.
 - `platforms`: center X, top Y, width, visual depth. All stone uses light
   collision. Optional `color`: `"any"` (default/white), `"gold"`, `"teal"`,
   or `"rose"`. ANY accepts every lantern colour. `"crumble": true` is
@@ -41,27 +42,34 @@ and platform Y values refer to feet/top.
     EMBER 07 alone introduces it with a sign; no hit is needed to pass.
 - `goal`: lighthouse base and completion position; land within one unit of X.
 - `charts`: time target, firefly target, and three result descriptions.
+- `par`: whole seconds, approximately a measured clean crossing × 1.15.
+  Protected VESPER and EMBER 01 sources stay byte-identical: their pars live
+  in `tools/protected-pars.json` and are applied when packing.
+- `fork`, `chain`, `gauntlet`, and platform `route` are authoring/QA metadata.
+  The engine uses normal geometry and colour fields only. Forks list platform
+  indices for entry, upper/lower alternatives, and shared rejoin; chain lists
+  consecutive platform indices; gauntlet identifies matching stone/fireflies.
 
 ## World content
 
 VESPER is all ANY stone. It has 59 platforms total (the original ten plus
 seven in each new level): 0/59 colour-locked. Wind first appears in VESPER 04.
 
-EMBER has 55 platforms total and 17 colour platforms (30.9%). EMBER 01 has
-2/6 (33.3%), unchanged. Every later EMBER level has colour-locked fireflies;
-gloom wisps first appear in EMBER 02.
+EMBER has 57 platforms, including 19 colour platforms (33.3%). EMBER 06
+forks into one narrow gold upper stone or two broad teal lower stones,
+rejoining the ANY route. Gloom wisps first appear in EMBER 02.
 
-SOLENNE has 64 platforms total and 24 coloured platforms (37.5%), with all
-three colours and ANY stone in every level. Its later levels sequence colours
-across a jump.
-Crumbling stone appears only in SOLENNE. The lighthouse and goal frame every
-crossing.
+SOLENNE has 70 platforms, including 30 coloured platforms (42.9%). SOLENNE
+03, 05 and 07 use the same fork vocabulary. SOLENNE 05 chains gold → teal →
+rose; SOLENNE 03 ends with three teal fireflies over matching teal stone.
+Crumbling stone appears only in SOLENNE. Hazards, level names and goals
+retain their original positions. SOLENNE 07/08 each lose one late firefly.
 
-All levels keep the same 100 / 3.2 / 24 fuel settings. Each new crossing has
-five pickups on its main route, placed over successive landings; fuel therefore
-stays close to full on a clean route, while missed light and hazard contacts
-still cost the run. Time targets ramp from 42 seconds in VESPER to 48 in EMBER
-and 55 in SOLENNE.
+Per-level medals use the actual crossing time: gold ≤ par, silver ≤ 1.25×
+par, bronze ≤ 1.6× par, otherwise no medal. The result screen shows par and
+medal; crossing select shows the best medal. Per-level best time and medal
+live in `bestLevels` inside the existing profile storage, separate from
+world aggregate bests and run totals. New runs preserve best medals.
 
 ## Upgrades and scoring
 

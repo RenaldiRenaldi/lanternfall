@@ -28,9 +28,10 @@
     {
       "x": 10,
       "y": 1.5,
-      "width": 3.0,
+      "width": 2.0,
       "depth": 2.3,
-      "color": "gold"
+      "color": "gold",
+      "route": "upper"
     },
     {
       "x": 15,
@@ -56,6 +57,22 @@
       "y": 1.1,
       "width": 6.5,
       "depth": 2.8
+    },
+    {
+      "x": 8.5,
+      "y": -0.4,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "teal",
+      "route": "lower"
+    },
+    {
+      "x": 11.5,
+      "y": -0.4,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "teal",
+      "route": "lower"
     }
   ],
   "fireflies": [
@@ -122,8 +139,20 @@
   "signs": [
     {
       "x": 10,
-      "y": 4.8,
-      "text": "READ THE NEXT STONE — SWITCH IN FLIGHT"
+      "y": 5.2,
+      "text": "TWO WAYS — GOLD ABOVE / TEAL BELOW"
     }
-  ]
+  ],
+  "fork": {
+    "entry": 1,
+    "upper": [
+      2
+    ],
+    "lower": [
+      7,
+      8
+    ],
+    "rejoin": 3
+  },
+  "par": 8
 }

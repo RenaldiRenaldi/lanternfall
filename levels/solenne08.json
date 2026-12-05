@@ -9,7 +9,7 @@
   },
   "fuel": {
     "capacity": 100,
-    "drain": 3.2,
+    "drain": 4.5,
     "pickup": 24
   },
   "platforms": [
@@ -87,10 +87,6 @@
       "x": 18,
       "y": 3.1500000000000004,
       "color": "rose"
-    },
-    {
-      "x": 22.5,
-      "y": 4.050000000000001
     }
   ],
   "hazards": [
@@ -132,11 +128,12 @@
   },
   "charts": {
     "timeTarget": 55,
-    "fireflyTarget": 5,
+    "fireflyTarget": 4,
     "descriptions": [
       "Reach the lighthouse",
       "Gather every firefly",
       "Arrive within 55 seconds"
     ]
-  }
+  },
+  "par": 8
 }

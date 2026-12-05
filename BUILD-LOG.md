@@ -686,3 +686,29 @@ suite completes.
 - Binding immutable-file rule takes precedence over adding literal `par`
   to protected VESPER/EMBER 01 JSON: packer will supply those pars, with
   explicit JSON pars on the other 15 levels.
+
+### Session 4a — baseline and authored data
+
+- Fresh pre-data campaign PASS: all 24 levels, all pickups, no lives lost.
+- Baseline SOLENNE (level: seconds / end LIGHT at capacity 150):
+  solenne01: 7.36s / 141.65;
+  solenne02: 7.23s / 126.36;
+  solenne03: 7.14s / 142.03;
+  solenne04: 7.51s / 126.17;
+  solenne05: 7.21s / 141.89;
+  solenne06: 7.27s / 141.73;
+  solenne07: 7.23s / 141.87;
+  solenne08: 7.16s / 141.71;
+- Pars (seconds, round(clean × 1.15)):
+  vesper-01=11, vesper02=7, vesper03=7, vesper04=7, vesper05=7, vesper06=7, vesper07=7, vesper08=7.
+  ember01=6, ember02=7, ember03=7, ember04=7, ember05=7, ember06=8, ember07=7, ember08=7.
+  solenne01=8, solenne02=8, solenne03=8, solenne04=9, solenne05=8, solenne06=8, solenne07=8, solenne08=8.
+- Authored four gold upper / teal lower forks (one narrow stone vs two broad
+  stones), the SOLENNE 05 gold/teal/rose chain, and SOLENNE 03 teal gauntlet.
+  Goals, names and hazards unchanged. SOLENNE 07/08 each lose one firefly.
+- Chose 4.5/s, the top of the permitted range, to maximize fuel pressure
+  without altering any movement or collision code. VESPER/EMBER stay 3.2/s.
+- Updated session3 route traversal to follow the authored upper branch;
+  depth.cjs separately tests both branches. Updated exact platform/share
+  expectations to the new authored counts; no completion, life, pickup,
+  economy, hazard, or performance assertion removed.

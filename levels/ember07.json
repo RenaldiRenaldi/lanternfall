@@ -132,7 +132,8 @@
     {
       "x": 3,
       "y": 4.4,
-      "text": "SEABIRD \u00b7 SLOW WING \u2014 WAIT FOR IT TO PASS"
+      "text": "SEABIRD · SLOW WING — WAIT FOR IT TO PASS"
     }
-  ]
+  ],
+  "par": 7
 }

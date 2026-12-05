@@ -38,6 +38,9 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     // destination camera before projecting aim points or checking visibility.
     await step();
     const data=await page.evaluate(()=>Lanternfall.levelData());
+    // Session 4a authors the upper branch first; lower stones are an alternate
+    // route, exercised independently by depth.cjs, not successive landings.
+    const route=data.platforms.filter(p=>p.route!=="lower");
     let current=0,jumping=false,switched=false;
     await page.keyboard.down('KeyD');
     for(let frame=0;frame<1600;frame++){
@@ -48,8 +51,8 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
         const tower=await page.evaluate(g=>[Lanternfall.project(g.x,g.y),Lanternfall.project(g.x,g.y+6.1)],data.goal);
         assert.ok(tower.every(p=>p.x>0&&p.x<1024&&p.y>0&&p.y<640),'SOLENNE lighthouse stays on screen');
       }
-      const p=data.platforms[Math.min(current,data.platforms.length-1)];
-      const next=data.platforms[Math.min(current+1,data.platforms.length-1)];
+      const p=route[Math.min(current,route.length-1)];
+      const next=route[Math.min(current+1,route.length-1)];
       await aim(s.player.x+5,s.player.y+.1);
       if(jumping&&captureAt===current&&s.player.grounded){
         screenRenders['solenne-play']={...s.render};
@@ -313,7 +316,8 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     return [world,{levels:ls.length,colored:n,platforms:ps.length,share:+(100*n/ps.length).toFixed(1)}];
   }));
   assert.deepEqual(byWorld.VESPER,{levels:8,colored:0,platforms:59,share:0});
-  assert.equal(byWorld.EMBER.share,30.9);assert.deepEqual(byWorld.SOLENNE,{levels:8,colored:24,platforms:64,share:37.5});
+  assert.deepEqual(byWorld.EMBER,{levels:8,colored:19,platforms:57,share:33.3});
+  assert.deepEqual(byWorld.SOLENNE,{levels:8,colored:30,platforms:70,share:42.9});
 
   const report={levels:all.length,cleanRuns:all,worldShares:byWorld,
     shopBanks:[shopBank1,shopBank2,shopBank3],fallbackStorage:true,crumble:true,wispHit:hit,
