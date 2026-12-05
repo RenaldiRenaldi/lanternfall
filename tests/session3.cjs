@@ -227,6 +227,7 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     assert.equal(done.collected,await page.evaluate(()=>Lanternfall.levelData().fireflies.length),id+' all fireflies');
     console.log('Completed',id,done.collected,done.fuel.toFixed(2));
     all.push({id,fuel:+done.fuel.toFixed(2),fireflies:done.collected,elapsed:+done.elapsed.toFixed(2),render:done.render});
+    if(i===0)assert.equal(done.profile.bestWorlds.VESPER,undefined,'one crossing cannot establish a world record');
     if((i+1)%8===0){
       await page.click('#next-level');
       await page.waitForFunction(()=>document.querySelector('#next-world'));
@@ -258,10 +259,20 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
         const records=await page.evaluate(()=>Lanternfall.snapshot().profile);
         assert.ok(records.bestWorlds.VESPER.bestScore>0&&records.bestWorlds.EMBER.bestScore>0&&records.bestWorlds.SOLENNE.bestScore>0);
         assert.ok(records.bestTotal.bestScore>0);
+        assert.equal(records.bestTotal.bestScore,all.reduce((sum,l)=>sum+1500+100*l.fireflies,0));
+        for(const world of ['VESPER','EMBER','SOLENNE']){
+          const runs=all.slice(['VESPER','EMBER','SOLENNE'].indexOf(world)*8,['VESPER','EMBER','SOLENNE'].indexOf(world)*8+8);
+          assert.ok(Math.abs(records.bestWorlds[world].bestTime-runs.reduce((sum,l)=>sum+l.elapsed,0))<.05,'world record includes all eight crossings');
+        }
         await page.click('[data-back]');await page.click('#primary');
         assert.equal((await snap()).upgrades.capacity,0);assert.equal((await snap()).upgrades.radius,0);
         assert.equal((await snap()).upgrades.magnet,0);assert.equal((await snap()).bank,0);
-        assert.equal((await snap()).effects.capacity,100);break;
+        assert.equal((await snap()).effects.capacity,100);
+        await openLevel('solenne08');await start();
+        const replay=await completeLevel();
+        assert.deepEqual(replay.profile.bestWorlds,records.bestWorlds,'selected finale cannot replace a full-world record');
+        assert.deepEqual(replay.profile.bestTotal,records.bestTotal,'selected finale cannot replace the total record');
+        break;
       }
       if(i<23){
         const expected=i===7?'ember01':'solenne01';

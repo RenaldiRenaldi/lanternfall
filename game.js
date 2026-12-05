@@ -18,7 +18,7 @@
   const blankProfile = () => ({
     unlocked:["vesper-01"], bank:0, banked:[], upgrades:{capacity:0,radius:0,magnet:0},
     autoAdvance:false, muted:false, bestWorlds:{}, bestTotal:{bestTime:null,bestScore:0},
-    runWorlds:{}, runTime:0, runScore:0,
+    runWorlds:{}, runLevels:{}, runTime:0, runScore:0,
   });
   function availableStores() {
     const stores=[];
@@ -737,13 +737,21 @@
   }
   function recordCompletion() {
     const previous=profile.bestWorlds[level.world]||{bestTime:null,bestScore:0};
-    const run=profile.runWorlds[level.world]||{time:0,score:0};
-    run.time+=elapsed;run.score+=scoreForLevel();profile.runWorlds[level.world]=run;
-    if((campaignIndex+1)%8===0)profile.bestWorlds[level.world]={
+    // Replaying one crossing must neither duplicate its score nor turn a
+    // selected world finale into a faster eight-crossing world record.
+    profile.runLevels ||= {};
+    profile.runLevels[level.id]={time:elapsed,score:scoreForLevel()};
+    const sum=(ids)=>ids.reduce((total,id)=>{
+      const result=profile.runLevels[id];
+      if(result){total.time+=result.time;total.score+=result.score;}
+      return total;
+    },{time:0,score:0});
+    const run=sum(campaign[worldNumber]);profile.runWorlds[level.world]=run;
+    if(campaign[worldNumber].every(id=>profile.runLevels[id]))profile.bestWorlds[level.world]={
       bestTime:previous.bestTime==null?run.time:Math.min(previous.bestTime,run.time),
       bestScore:Math.max(previous.bestScore,run.score)};
-    profile.runTime+=elapsed;profile.runScore+=scoreForLevel();
-    if(campaignIndex===campaignIds.length-1){
+    const aggregate=sum(campaignIds);profile.runTime=aggregate.time;profile.runScore=aggregate.score;
+    if(campaignIds.every(id=>profile.runLevels[id])){
       const total=profile.bestTotal||{bestTime:null,bestScore:0};
       profile.bestTotal={bestTime:total.bestTime==null?profile.runTime:Math.min(total.bestTime,profile.runTime),
         bestScore:Math.max(total.bestScore,profile.runScore)};
@@ -922,7 +930,7 @@
       sessionRemove("lanternfall-continue-run");
       if(!continuingRun){
         profile.bank=0;profile.banked=[];profile.upgrades={capacity:0,radius:0,magnet:0};
-        profile.runWorlds={};profile.runTime=0;profile.runScore=0;
+        profile.runWorlds={};profile.runLevels={};profile.runTime=0;profile.runScore=0;
         runUpgrades.capacity=runUpgrades.radius=runUpgrades.magnet=0;saveProfile();
       }
     }
