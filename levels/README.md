@@ -20,7 +20,8 @@ and platform Y values refer to feet/top.
 - `fireflies`: collectible centers `{x,y}`; each is collected once per
   attempt. Optional `color` locks it to the same lantern colour as a stone.
   Fireflies refill the lantern by 24 and add one to the run-wide upgrade bank
-  when a level is completed.
+  on first collection in that run. Retrying refills fuel but never banks the
+  same firefly twice.
 - `signs`: optional one-line tutorial labels `{x,y,text}` in world space.
   Signs introduce a mechanic the first time it appears; EMBER 01's signs are
   not repeated.
@@ -57,13 +58,14 @@ and 55 in SOLENNE.
 
 ## Upgrades and scoring
 
-Fireflies collected across completed levels form a run-wide bank. It resets
+Fireflies collected across crossings form a run-wide bank. It resets
 when starting a new game. The shop appears at each world's end and offers three
 upgrade lines, three tiers per line, including the starting tier. Purchases cost 6 then 12
 fireflies to reach tiers 2 and 3. Capacity is 100/125/150 LIGHT; lit radius is
 3.8/4.2/4.6 units. Magnet pickup radii are 0.85/1.36/1.87 units
 (base, +60%, +120%). A full world with five pickups per level yields
-about 40 banked fireflies, enough for two early upgrades or one early tier. The shop shows current tier, next effect, and price before purchase.
+about 40 banked fireflies, enough to fully upgrade two lines (36 fireflies).
+The shop shows current tier, next effect, and price before purchase.
 
 Leaderboard score is additive per completed level: 1000 completion points,
 up to 500 time points from the chart target (500 at or under target, otherwise

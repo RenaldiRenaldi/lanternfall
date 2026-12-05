@@ -1007,7 +1007,12 @@
     const direction =
       (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
       (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
-    const target = direction * 5.8;
+    // Include wind in the desired airborne drift so input acceleration does not
+    // erase the gust on the following physics tick.
+    const gust = player.grounded ? 0 : winds.reduce((sum,w)=>sum+(
+      player.x>=w.x1&&player.x<=w.x2&&player.y>=w.y1&&player.y<=w.y2
+        ? w.strength*w.direction*.45 : 0),0);
+    const target = T.MathUtils.clamp(direction * 5.8 + gust,-8.5,8.5);
     player.vx += Math.max(-35 * dt, Math.min(35 * dt, target - player.vx));
     if (direction) player.facing = direction;
     player.coyote = player.grounded ? 0.14 : Math.max(0, player.coyote - dt);
@@ -1090,13 +1095,6 @@
       sound("win");
       setState("complete");
       return;
-    }
-    if (!player.grounded) {
-      for (const w of winds) {
-        if (player.x >= w.x1 && player.x <= w.x2 && player.y >= w.y1 && player.y <= w.y2) {
-          player.vx = T.MathUtils.clamp(player.vx + w.strength * w.direction * dt, -8.5, 8.5);
-        }
-      }
     }
     if (fuel < 20 && toastTime <= 0) notify("LOW LIGHT · FIND A FIREFLY", 1.5);
     if (toastTime > 0) {

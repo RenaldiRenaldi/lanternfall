@@ -95,88 +95,6 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     await page.setViewportSize({width:1024,height:640});await step();
   };
 
-  await openLevel('vesper-01');await step();
-  assert.deepEqual((await page.evaluate(()=>LANTERN_LEVELS.map(l=>l.id))).sort(), [...campaign].sort());
-  assert.equal(await page.evaluate(()=>LANTERN_LEVELS.filter(l=>l.world==='VESPER').flatMap(l=>l.platforms).filter(p=>p.color&&p.color!=='any').length),0);
-  await page.click('#select-open');
-  assert.equal(await page.locator('[data-level]:not(:disabled)').count(),1);
-  assert.equal(await page.locator('[data-level="ember01"]:disabled').count(),1);
-  await screenshotPair('world-select');
-  await page.click('[data-back]');
-  await page.click('#auto-advance');
-  assert.ok((await page.locator('#auto-advance').textContent()).includes('ON'));
-  await page.click('#auto-advance');await start();
-
-  let all=[],shopBank1=0,shopBank2=0,shopBank3=0;
-  for(let i=0;i<campaign.length;i++){
-    const id=campaign[i],s=await snap();
-    assert.equal(s.level,id);assert.equal(s.state,'playing');
-    const done=await completeLevel(i===19?{captureAt:2}:{});
-    assert.equal(done.state,'complete');
-    assert.ok(done.fuel>0,id+' must finish with fuel remaining: '+done.fuel);
-    assert.equal(done.lives,s.lives,id+' clean crossing must retain lives');
-    assert.equal(done.collected,await page.evaluate(()=>Lanternfall.levelData().fireflies.length),id+' all fireflies');
-    console.log('Completed',id,done.collected,done.fuel.toFixed(2));
-    all.push({id,fuel:+done.fuel.toFixed(2),fireflies:done.collected,elapsed:+done.elapsed.toFixed(2),render:done.render});
-    if((i+1)%8===0){
-      await page.click('#next-level');
-      await page.waitForFunction(()=>document.querySelector('#next-world'));
-      const shop=await snap();
-      if(i===7){
-        shopBank1=shop.bank;
-        assert.equal(shop.effects.capacity,100);assert.equal(shop.effects.radius,3.8);assert.equal(shop.effects.magnet,.85);
-        await screenshotPair('shop');
-        await page.click('[data-upgrade="capacity"]');await page.click('[data-upgrade="capacity"]');
-        await page.click('[data-upgrade="radius"]');await page.click('[data-upgrade="magnet"]');await page.click('[data-upgrade="magnet"]');
-        assert.equal((await snap()).upgrades.capacity,2);assert.equal((await snap()).upgrades.magnet,2);
-        assert.equal(await page.locator('[data-upgrade="radius"]:disabled').count(),1);
-        assert.equal((await snap()).bank,1);
-      }else if(i===15){
-        shopBank2=shop.bank;
-        assert.equal(shop.effects.capacity,150);assert.equal(shop.effects.radius,4.2);assert.equal(shop.effects.magnet,1.87);
-        assert.equal(await page.locator('[data-upgrade="capacity"]:disabled').count(),1);
-        await page.click('[data-upgrade="radius"]');
-      }else{
-        shopBank3=shop.bank;
-        assert.equal(shop.effects.capacity,150);assert.equal(shop.effects.radius,4.6);assert.equal(shop.effects.magnet,1.87);
-        assert.equal(await page.locator('[data-upgrade]:disabled').count(),3);
-        const render=(await snap()).render;
-        assert.ok(render.calls>=100&&render.calls<=200,JSON.stringify(render));
-        assert.ok(render.triangles>=1000&&render.triangles<=2600,JSON.stringify(render));
-        await page.click('#next-world');
-        await page.waitForFunction(()=>window.Lanternfall?.snapshot().state==='title');
-        await page.click('#leaderboard-open');await screenshotPair('leaderboard');
-        const records=await page.evaluate(()=>Lanternfall.snapshot().profile);
-        assert.ok(records.bestWorlds.VESPER.bestScore>0&&records.bestWorlds.EMBER.bestScore>0&&records.bestWorlds.SOLENNE.bestScore>0);
-        assert.ok(records.bestTotal.bestScore>0);
-        await page.click('[data-back]');await page.click('#primary');
-        assert.equal((await snap()).upgrades.capacity,0);assert.equal((await snap()).upgrades.radius,0);
-        assert.equal((await snap()).upgrades.magnet,0);assert.equal((await snap()).bank,0);
-        assert.equal((await snap()).effects.capacity,100);break;
-      }
-      if(i<15){
-        const expected=i===7?'ember01':'solenne01';
-        await Promise.all([page.waitForURL(u=>u.searchParams.get('level')===expected),page.click('#next-world')]);
-        await page.waitForTimeout(120);assert.equal((await snap()).state,'playing');
-        if(i===7){
-          const q=await snap();assert.deepEqual(q.upgrades,{capacity:2,radius:1,magnet:2});
-          await step();
-          assert.equal(await page.locator('#fuel-number').getAttribute('data-capacity'),'150');
-          assert.match(await page.locator('#fuel-label').textContent(),/150/);
-        }
-      }
-    }else if(i<23)await continueNext();
-  }
-  assert.equal(all.length,24);
-  assert.ok(shopBank1>=40&&shopBank2>=35&&shopBank3>=35,JSON.stringify({shopBank1,shopBank2,shopBank3}));
-  const data=await page.evaluate(()=>LANTERN_LEVELS);
-  const byWorld=Object.fromEntries(['VESPER','EMBER','SOLENNE'].map(world=>{
-    const ls=data.filter(l=>l.world===world),ps=ls.flatMap(l=>l.platforms),n=ps.filter(p=>p.color&&p.color!=='any').length;
-    return [world,{levels:ls.length,colored:n,platforms:ps.length,share:+(100*n/ps.length).toFixed(1)}];
-  }));
-  assert.deepEqual(byWorld.VESPER,{levels:8,colored:0,platforms:59,share:0});
-  assert.equal(byWorld.EMBER.share,30.9);assert.deepEqual(byWorld.SOLENNE,{levels:8,colored:24,platforms:64,share:37.5});
-
   const fallbackContext=await browser.newContext({viewport:{width:800,height:600}});
   const fallback=await fallbackContext.newPage(),fallbackErrors=[];
   fallback.on('pageerror',e=>fallbackErrors.push(e.message));
@@ -250,20 +168,124 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
   assert.ok(Math.abs(hit.player.vx)>4,'wisp contact knocks the keeper away');
   assert.ok(hit.hazards.wisps[0].invulnerable>0);
 
-  const windRun=async(id)=>{
-    const u=new URL(base);u.searchParams.set('level',id);await hazardPage.goto(u.href);
+  const windRun=async(enabled)=>{
+    // Identical geometry/input; the control fixture removes only the wind field.
+    if(!enabled)await hazardPage.route('**/levels/bundle.js',async route=>{
+      const response=await route.fetch(),body=await response.text();
+      const levels=JSON.parse(body.slice(body.indexOf('=')+1).trim().replace(/;$/,''));
+      levels.find(l=>l.id==='vesper04').hazards=levels.find(l=>l.id==='vesper04').hazards.filter(h=>h.type!=='wind');
+      await route.fulfill({response,body:'window.LANTERN_LEVELS='+JSON.stringify(levels)+';'});
+    });
+    const u=new URL(base);u.searchParams.set('level','vesper04');await hazardPage.goto(u.href);
     await hazardPage.waitForFunction(()=>window.Lanternfall);await hs();
     await hazardPage.waitForFunction(()=>window.Lanternfall.snapshot().render.calls>0);await hazardPage.click('#primary');await hs();
-    let a=await hSnap();const d=await hazardPage.evaluate(()=>Lanternfall.levelData()),p=d.platforms[1];
-    await hazardPage.keyboard.down('KeyD');while((await hSnap()).player.x<p.x+p.width/2-.55)await hs();
+    let a=await hSnap();const d=await hazardPage.evaluate(()=>Lanternfall.levelData());
+    let index=0,jumping=false;await hazardPage.keyboard.down('KeyD');
+    for(let frame=0;index<2&&frame<300;frame++){
+      a=await hSnap();assert.equal(a.state,'playing','wind approach must remain alive');
+      const p=d.platforms[index],next=d.platforms[index+1];await hAim(a.player.x+5,a.player.y+.1);
+      if(!jumping&&a.player.grounded&&a.player.x>p.x+p.width/2-.55){await hazardPage.keyboard.down('Space');jumping=true}
+      if(jumping&&a.player.x>next.x-.45)await hazardPage.keyboard.up('KeyD');
+      if(jumping&&a.player.grounded&&a.player.x>p.x+p.width/2+.1){index++;jumping=false;await hazardPage.keyboard.up('Space');await hazardPage.keyboard.down('KeyD')}
+      await hs();
+    }
+    assert.equal(index,2,'wind approach reaches the launch stone');
+    const p=d.platforms[2];
+    for(let frame=0;(await hSnap()).player.x<p.x+p.width/2-.55&&frame<80;frame++)await hs();
     await hazardPage.keyboard.down('Space');let entered=null;
-    for(let i=0;i<45;i++){a=await hSnap();await hAim(a.player.x+5,a.player.y+.1);if(a.player.x>12&&a.player.y>1.2&&!entered)entered=a.player.x;await hs()}
+    const launch=await hSnap();
+    for(let i=0;i<10;i++){a=await hSnap();await hAim(a.player.x+5,a.player.y+.1);if(a.player.x>11&&a.player.y>1.2&&!entered)entered=a.player.x;await hs()}
     const finish=await hSnap();await hazardPage.keyboard.up('KeyD');await hazardPage.keyboard.up('Space');
-    return {start:entered,end:finish.player.x,wind:finish.hazards.winds.length};
+    await hazardPage.unroute('**/levels/bundle.js');
+    return {launch:launch.player.x,start:entered,end:finish.player.x,wind:finish.hazards.winds.length};
   };
-  const control=await windRun('vesper03'),wind=await windRun('vesper04');
+  const control=await windRun(false),wind=await windRun(true);
+  assert.ok(Math.abs(wind.launch-control.launch)<.001,'same launch position for the wind comparison');
   assert.equal(control.wind,0);assert.equal(wind.wind,1);assert.ok(wind.end-control.end>.15,JSON.stringify({control,wind}));
   assert.deepEqual([...errors,...hazardErrors],[]);await hazardContext.close();
+
+  await openLevel('vesper-01');await step();
+  assert.deepEqual((await page.evaluate(()=>LANTERN_LEVELS.map(l=>l.id))).sort(), [...campaign].sort());
+  assert.equal(await page.evaluate(()=>LANTERN_LEVELS.filter(l=>l.world==='VESPER').flatMap(l=>l.platforms).filter(p=>p.color&&p.color!=='any').length),0);
+  await page.click('#select-open');
+  assert.equal(await page.locator('[data-level]:not(:disabled)').count(),1);
+  assert.equal(await page.locator('[data-level="ember01"]:disabled').count(),1);
+  await screenshotPair('world-select');
+  await page.click('[data-back]');
+  await page.click('#auto-advance');
+  assert.ok((await page.locator('#auto-advance').textContent()).includes('ON'));
+  await page.click('#auto-advance');await start();
+
+  let all=[],shopBank1=0,shopBank2=0,shopBank3=0;
+  for(let i=0;i<campaign.length;i++){
+    const id=campaign[i],s=await snap();
+    assert.equal(s.level,id);assert.equal(s.state,'playing');
+    const done=await completeLevel(i===19?{captureAt:2}:{});
+    assert.equal(done.state,'complete');
+    assert.ok(done.fuel>0,id+' must finish with fuel remaining: '+done.fuel);
+    assert.equal(done.lives,s.lives,id+' clean crossing must retain lives');
+    assert.equal(done.collected,await page.evaluate(()=>Lanternfall.levelData().fireflies.length),id+' all fireflies');
+    console.log('Completed',id,done.collected,done.fuel.toFixed(2));
+    all.push({id,fuel:+done.fuel.toFixed(2),fireflies:done.collected,elapsed:+done.elapsed.toFixed(2),render:done.render});
+    if((i+1)%8===0){
+      await page.click('#next-level');
+      await page.waitForFunction(()=>document.querySelector('#next-world'));
+      const shop=await snap();
+      if(i===7){
+        shopBank1=shop.bank;
+        assert.equal(shop.effects.capacity,100);assert.equal(shop.effects.radius,3.8);assert.equal(shop.effects.magnet,.85);
+        await screenshotPair('shop');
+        await page.click('[data-upgrade="capacity"]');await page.click('[data-upgrade="capacity"]');
+        await page.click('[data-upgrade="radius"]');await page.click('[data-upgrade="magnet"]');await page.click('[data-upgrade="magnet"]');
+        assert.equal((await snap()).upgrades.capacity,2);assert.equal((await snap()).upgrades.magnet,2);
+        assert.equal(await page.locator('[data-upgrade="radius"]:disabled').count(),1);
+        assert.equal((await snap()).bank,1);
+      }else if(i===15){
+        shopBank2=shop.bank;
+        assert.equal(shop.effects.capacity,150);assert.equal(shop.effects.radius,4.2);assert.equal(shop.effects.magnet,1.87);
+        assert.equal(await page.locator('[data-upgrade="capacity"]:disabled').count(),1);
+        await page.click('[data-upgrade="radius"]');
+      }else{
+        shopBank3=shop.bank;
+        assert.equal(shop.effects.capacity,150);assert.equal(shop.effects.radius,4.6);assert.equal(shop.effects.magnet,1.87);
+        assert.equal(await page.locator('[data-upgrade]:disabled').count(),3);
+        const render=(await snap()).render;
+        assert.ok(render.calls>=100&&render.calls<=200,JSON.stringify(render));
+        assert.ok(render.triangles>=1000&&render.triangles<=2600,JSON.stringify(render));
+        await page.click('#next-world');
+        await page.waitForFunction(()=>window.Lanternfall?.snapshot().state==='title');
+        await page.click('#leaderboard-open');await screenshotPair('leaderboard');
+        const records=await page.evaluate(()=>Lanternfall.snapshot().profile);
+        assert.ok(records.bestWorlds.VESPER.bestScore>0&&records.bestWorlds.EMBER.bestScore>0&&records.bestWorlds.SOLENNE.bestScore>0);
+        assert.ok(records.bestTotal.bestScore>0);
+        await page.click('[data-back]');await page.click('#primary');
+        assert.equal((await snap()).upgrades.capacity,0);assert.equal((await snap()).upgrades.radius,0);
+        assert.equal((await snap()).upgrades.magnet,0);assert.equal((await snap()).bank,0);
+        assert.equal((await snap()).effects.capacity,100);break;
+      }
+      if(i<23){
+        const expected=i===7?'ember01':'solenne01';
+        await Promise.all([page.waitForURL(u=>u.searchParams.get('level')===expected),page.click('#next-world')]);
+        await page.waitForTimeout(120);assert.equal((await snap()).state,'playing');
+        if(i===7){
+          const q=await snap();assert.deepEqual(q.upgrades,{capacity:2,radius:1,magnet:2});
+          await step();
+          assert.equal(await page.locator('#fuel-number').getAttribute('data-capacity'),'150');
+          assert.match(await page.locator('#fuel-label').textContent(),/150/);
+        }
+      }
+    }else if(i<23)await continueNext();
+  }
+  assert.equal(all.length,24);
+  assert.ok(shopBank1>=40&&shopBank2>=35&&shopBank3>=35,JSON.stringify({shopBank1,shopBank2,shopBank3}));
+  const data=await page.evaluate(()=>LANTERN_LEVELS);
+  const byWorld=Object.fromEntries(['VESPER','EMBER','SOLENNE'].map(world=>{
+    const ls=data.filter(l=>l.world===world),ps=ls.flatMap(l=>l.platforms),n=ps.filter(p=>p.color&&p.color!=='any').length;
+    return [world,{levels:ls.length,colored:n,platforms:ps.length,share:+(100*n/ps.length).toFixed(1)}];
+  }));
+  assert.deepEqual(byWorld.VESPER,{levels:8,colored:0,platforms:59,share:0});
+  assert.equal(byWorld.EMBER.share,30.9);assert.deepEqual(byWorld.SOLENNE,{levels:8,colored:24,platforms:64,share:37.5});
+
   const report={levels:all.length,cleanRuns:all,worldShares:byWorld,
     shopBanks:[shopBank1,shopBank2,shopBank3],fallbackStorage:true,crumble:true,wispHit:hit,
     wind:{control,wind},leaderboard:true,upgradeTiers:true,screenRenders,render:(await snap()).render};
