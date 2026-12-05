@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0B1026" />
     <meta
       name="description"
@@ -25,7 +25,7 @@
           <span id="fuel-label">✦ LIGHT / 100</span><b id="fuel-number">100</b>
         </div>
         <div class="fuel-track"><div id="fuel-bar"></div></div>
-        <span id="lantern-color" data-color="gold">GOLD</span>
+        <span id="lantern-color" class="color-indicator" data-color="gold">GOLD</span>
         <span id="fuel-status">YOUR LANTERN MAKES STONE REAL</span>
       </div>
       <div class="counters">
@@ -38,6 +38,16 @@
         >A D <i>move</i> <em>·</em> SPACE <i>jump</i> <em>·</em> MOUSE
         <i>cast light</i></span
       ><span id="clock">00:00</span>
+    </div>
+    <div id="touch-controls" hidden aria-label="Touch controls">
+      <div class="touch-move">
+        <button id="touch-left" aria-label="Move left">◀</button>
+        <button id="touch-right" aria-label="Move right">▶</button>
+      </div>
+      <div class="touch-actions">
+        <button id="touch-colour" aria-label="Switch lantern colour"><span class="color-indicator" data-color="gold">GOLD</span><small>COLOUR</small></button>
+        <button id="touch-jump">JUMP</button>
+      </div>
     </div>
     <div id="toast" role="status"></div>
     <section id="screen" class="screen">

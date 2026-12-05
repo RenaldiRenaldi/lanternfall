@@ -2,6 +2,12 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const touchDevice = matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+  if (touchDevice) {
+    document.body.classList.add("touch");
+    $("play-footer").firstElementChild.textContent = "◀ ▶ MOVE · JUMP · DRAG TO AIM · ● SWITCH COLOUR";
+    $("instructions").innerHTML = '<div><b>◀ ▶</b><span>MOVE</span></div><div><b>JUMP</b><span>JUMP</span></div><div><b>DRAG</b><span>AIM LIGHT</span></div><div><b>● COLOUR</b><span>SWITCH COLOUR</span></div>';
+  }
   const requested = new URLSearchParams(location.search).get("level");
   const requestedId=requested==="vesper01"?"vesper-01":requested;
   const level = window.LANTERN_LEVELS.find((l) => l.id === requestedId) || window.LANTERN_LEVELS[0];
@@ -633,6 +639,25 @@
     facing: 1,
   };
   const keys = new Set();
+  // Each button owns its pointers; moving and jumping never share a held flag.
+  const touchHeld = new Map();
+  const aimTouches = new Map();
+  function clearTouchInput() {
+    for (const pointers of touchHeld.values()) pointers.clear();
+    aimTouches.clear();
+    document.querySelectorAll("#touch-controls .pressed").forEach(b => b.classList.remove("pressed"));
+    if (touchDevice) mouse.active = false;
+  }
+  function pressJump() { if (state === "playing") player.buffer = 0.14; }
+  function releaseJump() { if (player.vy > 3) player.vy *= 0.48; }
+  function selectColor(next) {
+    if (state === "playing" && switchCooldown <= 0 && next !== lanternColor) {
+      lanternColor = next;
+      switchCooldown = .5;
+      sound("colour-switch");
+    }
+  }
+  const cycleColor = () => selectColor(colors[(colors.indexOf(lanternColor)+1)%3]);
   const mouse = { x: innerWidth * 0.65, y: innerHeight * 0.56, active: false };
   let aim = new T.Vector2(1, -0.25),
     cameraX = 5,
@@ -838,11 +863,13 @@
       cameraY = Math.max(1.5, (fell ? level.spawn.y : player.y) * 0.35 + 1.8);
     }
     keys.clear();
+    clearTouchInput();
     player.buffer = 0;
     accumulator = 0;
     const playing = next === "playing";
     $("hud").hidden = !playing;
     $("play-footer").hidden = !playing;
+    $("touch-controls").hidden = !playing;
     $("screen").hidden = playing;
     if (hum)
       hum.gain.setTargetAtTime(muted?0:(playing ? 0.012 : 0.004), audio.currentTime, 0.2);
@@ -972,27 +999,72 @@
     }
     if (state === "playing" && ["KeyQ", "Digit1", "Digit2", "Digit3"].includes(e.code)) {
       const next = e.code === "KeyQ" ? colors[(colors.indexOf(lanternColor)+1)%3] : colors[Number(e.code.slice(-1))-1];
-      if (switchCooldown <= 0 && next !== lanternColor) {
-        lanternColor = next;
-        switchCooldown = .5;
-        sound("colour-switch");
-      }
+      selectColor(next);
       return;
     }
     keys.add(e.code);
     if (state === "playing" && ["Space", "KeyW", "ArrowUp"].includes(e.code))
-      player.buffer = 0.14;
+      pressJump();
   });
   addEventListener("keyup", (e) => {
     keys.delete(e.code);
-    if (["Space", "KeyW", "ArrowUp"].includes(e.code) && player.vy > 3)
-      player.vy *= 0.48;
+    if (["Space", "KeyW", "ArrowUp"].includes(e.code)) releaseJump();
   });
   addEventListener("mousemove", (e) => {
+    // Touch compatibility mouse events must not latch aim after a drag/tap ends.
+    if (touchDevice) return;
     mouse.x = e.clientX;
     mouse.y = e.clientY;
     mouse.active = true;
   });
+  if (touchDevice) {
+    for (const [id, action] of [["touch-left", "left"], ["touch-right", "right"], ["touch-jump", "jump"], ["touch-colour", "colour"]]) {
+      const button = $(id), pointers = new Set();
+      touchHeld.set(action, pointers);
+      button.addEventListener("touchstart", e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+      button.addEventListener("pointerdown", e => {
+        e.preventDefault(); e.stopPropagation();
+        if (state !== "playing" || pointers.has(e.pointerId)) return;
+        // Re-register after pause/reset clears all input.
+        touchHeld.set(action, pointers);
+        pointers.add(e.pointerId); button.classList.add("pressed");
+        if (action === "jump") pressJump();
+        if (action === "colour") cycleColor();
+      });
+      const release = e => {
+        e.preventDefault(); e.stopPropagation();
+        if (!pointers.delete(e.pointerId)) return;
+        if (!pointers.size) {
+          button.classList.remove("pressed");
+          if (action === "jump") releaseJump();
+        }
+      };
+      for (const event of ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"]) button.addEventListener(event, release);
+      // Touch pointers implicitly capture: release that capture so sliding off
+      // a button produces pointerleave, just like mouse/pen input.
+      button.addEventListener("gotpointercapture", e => button.releasePointerCapture(e.pointerId));
+      button.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); });
+    }
+    const canvas = renderer.domElement;
+    const aimTouch = e => {
+      if (e.pointerType !== "touch" || state !== "playing") return;
+      e.preventDefault();
+      aimTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      Object.assign(mouse, aimTouches.get(e.pointerId), { active: true });
+    };
+    canvas.addEventListener("pointerdown", e => {
+      aimTouch(e);
+      if (aimTouches.has(e.pointerId)) canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", e => { if (aimTouches.has(e.pointerId)) aimTouch(e); });
+    const endAim = e => {
+      if (!aimTouches.delete(e.pointerId)) return;
+      const remaining = [...aimTouches.values()].pop();
+      if (remaining) Object.assign(mouse, remaining, { active: true });
+      else mouse.active = false;
+    };
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(event, endAim);
+  }
   addEventListener("blur", () => {
     keys.clear();
     if (state === "playing") setState("paused");
@@ -1013,8 +1085,8 @@
     fuel = Math.max(0, fuel - level.fuel.drain * dt);
     updateAim();
     const direction =
-      (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
-      (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+      (keys.has("KeyD") || keys.has("ArrowRight") || touchHeld.get("right")?.size ? 1 : 0) -
+      (keys.has("KeyA") || keys.has("ArrowLeft") || touchHeld.get("left")?.size ? 1 : 0);
     // Include wind in the desired airborne drift so input acceleration does not
     // erase the gust on the following physics tick.
     const gust = player.grounded ? 0 : winds.reduce((sum,w)=>sum+(
@@ -1272,9 +1344,11 @@
         : fuel < 20
           ? "LOW LIGHT — SEEK FIREFLIES"
           : "YOUR LANTERN MAKES STONE REAL";
-    $("lantern-color").textContent = lanternColor.toUpperCase();
-    $("lantern-color").dataset.color = lanternColor;
-    $("lantern-color").style.setProperty("--light", "#"+palette[lanternColor].toString(16).padStart(6,"0"));
+    document.querySelectorAll(".color-indicator").forEach(indicator => {
+      indicator.textContent = lanternColor.toUpperCase();
+      indicator.dataset.color = lanternColor;
+      indicator.style.setProperty("--light", "#"+palette[lanternColor].toString(16).padStart(6,"0"));
+    });
     $("flies").textContent = `✧ ${collected} / ${fireflies.length}`;
     $("lives").textContent = "Ⅰ".repeat(lives);
     $("clock").textContent = formatTime(elapsed);

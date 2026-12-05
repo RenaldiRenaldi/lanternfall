@@ -368,17 +368,17 @@ h1 span {
   }
 }
 
-#lantern-color {
+.color-indicator {
   display: block; margin: 10px 0 6px; color: var(--light, #ffd166);
   font-size: 11px; font-weight: bold; letter-spacing: 2px;
 }
-#lantern-color::before {
+.color-indicator::before {
   content: ""; display: inline-block; width: 22px; height: 9px;
   margin-right: 9px; background: currentColor; border-bottom: 3px solid white;
 }
-#lantern-color[data-color="teal"]::before { border-bottom-style: dotted; opacity: 1; }
-#lantern-color[data-color="rose"] { color: var(--rose) !important; }
-#lantern-color[data-color="rose"]::before { border-bottom-style: dashed; opacity: 1; }
+.color-indicator[data-color="teal"]::before { border-bottom-style: dotted; opacity: 1; }
+.color-indicator[data-color="rose"] { color: var(--rose) !important; }
+.color-indicator[data-color="rose"]::before { border-bottom-style: dashed; opacity: 1; }
 #lantern-color::after { content: "  Q / 1 2 3"; font-size: 8px; color: #97a4bc; }
 
 #next-level { display: inline-block; margin-left: 20px; color: #85d9ce; }
@@ -528,4 +528,47 @@ h1 span {
   #screen:has(.upgrade-shop) .screen-bottom, #screen:has(.leaderboard) .screen-bottom {
     position: static; margin-top: 12px; flex-shrink: 0;
   }
+}
+
+/* Touch-only layout; the keyboard/mouse layout above stays unchanged. */
+#touch-controls { display: none; }
+.touch #game, .touch #touch-controls button { touch-action: none; }
+.touch #touch-controls {
+  display: flex; position: absolute; left: 16px; right: 16px;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  justify-content: space-between; align-items: flex-end; pointer-events: none;
+}
+.touch-move, .touch-actions { display: flex; align-items: flex-end; gap: 10px; }
+.touch #touch-controls button {
+  pointer-events: auto; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; min-width: 64px; height: 72px; padding: 8px;
+  border: 1px solid #9aaccb; border-radius: 18px;
+  color: #edf0ed; background: #152341e8; font-size: 23px;
+  box-shadow: 0 4px 16px #050a1c66;
+}
+.touch #touch-controls button.pressed { background: #354b70; border-color: var(--gold); }
+.touch #touch-controls #touch-jump {
+  width: 88px; height: 88px; background: #ffc928; color: #151c30;
+  font-size: 14px; font-weight: bold; border-color: #ffe598;
+}
+.touch #touch-controls #touch-jump.pressed { background: #ffe598; }
+.touch #touch-controls #touch-colour { width: 78px; font-size: 10px; }
+#touch-colour .color-indicator { margin: 0 0 8px; font-size: 10px; letter-spacing: 1px; }
+#touch-colour .color-indicator::before { display: block; margin: 0 auto 6px; }
+#touch-colour small { font-size: 9px; color: #c1cadd; }
+.touch #pause-button { min-width: 44px; min-height: 44px; }
+.touch #mute-button { top: 112px; min-height: 44px; }
+.touch #play-footer {
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px;
+  gap: 6px; align-items: center; font-size: 9px; letter-spacing: 0;
+}
+.touch #play-footer > span:first-child { max-width: 300px; line-height: 1.6; }
+.touch #clock { flex-shrink: 0; }
+.touch #lantern-color::after { content: none; }
+.touch #instructions { gap: 20px; flex-wrap: wrap; }
+.touch #toast { bottom: calc(166px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 700px) {
+  .touch #mute-button { top: 112px; right: 18px; }
+  .touch #play-footer { font-size: 8px; }
+  .touch #instructions { gap: 16px; }
 }
