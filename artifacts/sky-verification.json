@@ -1,0 +1,38 @@
+{
+  "suites": {
+    "browser": "PASS",
+    "prismatic": "PASS",
+    "session3": "PASS",
+    "touch": "PASS",
+    "offline": "PASS",
+    "sky": "PASS"
+  },
+  "campaignLevels": 24,
+  "offlineFirstFrameMs": 3614,
+  "offlineRequests": [],
+  "offlineErrors": [],
+  "protectedSha256": {
+    "levels/vesper.json": "78017612906119727b5bb0fc92c717eeeade097de74fde854b54b0f3074d97a8",
+    "levels/ember01.json": "3c9dddd63dd3bde198c32cf74e3b970d569b0f5f4801ac5872675d82ac03102a",
+    "levels/bundle.js": "72b7d461fc55cca9a3298acf8fe415519c66c97f87356cef7dd3f902c69c7d5b"
+  },
+  "reviewedScreenshots": [
+    "artifacts/sky-title-1024.png",
+    "artifacts/sky-vesper-1024.png",
+    "artifacts/sky-ember-teal-1024.png",
+    "artifacts/sky-title-512.png",
+    "artifacts/sky-vesper-512.png",
+    "artifacts/sky-ember-teal-512.png",
+    "artifacts/sky-title-390.png",
+    "artifacts/sky-vesper-390.png",
+    "artifacts/sky-ember-teal-390.png"
+  ],
+  "render": {
+    "calls": 198,
+    "triangles": 2884
+  },
+  "startupContentionFailureMs": 12736,
+  "isolatedRerunPassed": true,
+  "firstBrowserRunnerExit": 143,
+  "isolatedBrowserRerunExit": 0
+}

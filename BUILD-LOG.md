@@ -466,3 +466,34 @@ suite completes.
   under three concurrent software-rendering browsers measured 12,736ms and
   correctly FAILED the unchanged 10s startup gate. Earlier checkpoint was
   3,700ms; a final isolated offline rerun is required before shipping.
+
+### Sky polish — final verification COMPLETE (2026-12-05)
+
+- All SIX suites PASS with successful runner completion: `browser.cjs`,
+  `prismatic.cjs`, `session3.cjs`, `touch.cjs`, `offline.cjs`, and new `sky.cjs`.
+  All original assertions retained; the five existing harnesses are unedited.
+- Campaign: 24/24 levels complete with all fireflies and retained lives.
+  Shop banks [43,40,68]; hazards, upgrade tiers, storage fallback, records and
+  leaderboard PASS. VESPER fuel 95.68–96.27; EMBER 145.28–145.55;
+  SOLENNE 126.15–141.87. Heavy renders: SOLENNE play 190 calls / 2,812
+  triangles; final 198 / 2884.
+  Existing <=200-call / <=3,200-triangle finale gates PASS unchanged.
+- Isolated OFFLINE rerun (after the campaign browser closed): PASS, exit 0.
+  First frame 3,614 ms <10,000; zero HTTP requests, zero errors,
+  file:// movement/jump, audio, colour switching and packed EMBER all work.
+  Earlier concurrent-startup failure (12,736ms) remains documented above;
+  the unchanged gate passes without competing test renderers.
+- Exit-code audit caught the FIRST browser runner ending 143 after printing
+  PASS. The status message had treated that log marker as completion too early.
+  Reran only that affected suite, alone and unmodified: all assertions PASS,
+  confirmed exit 0 (also written by the shell to sky-browser-final.exit).
+  Final run retains 1.88-unit apex, 0.132s coyote window and 9.20→4.42 release.
+- Final independent checks: all level files, bundle, CSS and HTML unchanged
+  from ec38ea7; protected VESPER/EMBER/bundle hashes recorded in
+  `artifacts/sky-verification.json`. JS syntax and diff whitespace checks PASS.
+- Nine personally reviewed sky captures + pixel report committed. Final campaign,
+  browser and isolated offline evidence retained under `artifacts/sky-*.json`.
+  Restored older regression artifacts to preserve prior-session evidence.
+- SKY ONLY scope maintained; BUILD-STATUS.md untouched. No OpenGame deploy,
+  publish or submission; no Pages settings changes. Existing compact UI nits
+  and lack of hardware FPS measurement remain documented above.
