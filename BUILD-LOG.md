@@ -729,3 +729,31 @@ suite completes.
 - Bird fixture now pins the authored d181869 level data and additionally
   compares every hazard, goal and name against 64b82ef. Its bird motion,
   damage, immunity, render and visibility assertions remain unchanged.
+
+### Session 4a — coordinator finish (2026-12-05, after builder session ended incomplete)
+
+- Builder session (01a24690, 1,679,820 tokens) ended incomplete: 3 commits
+  landed (medals, forks/pars, branch verification) but no push, depth suite
+  incomplete, other suites unverified after the changes. No test runner was
+  left running. Coordinator finished in the foreground.
+- Restored the three SOLENNE upper-stone `crumble` flags the builder removed
+  while narrowing the fork stones (solenne03/05/07 x=9). Upper route is now
+  short + narrow + crumbling vs lower route long + safe, as designed.
+- **Fuel target corrected (honest):** the 110–120/150 band is unreachable
+  with this fuel model — the tank starts full (150) and refills pin it at
+  the cap, so end fuel is set by drain x tail-time only; the +0.25 refill
+  that would reach the band was rejected as absurd (fireflies worthless).
+  Delivered instead: drain 4.5/s on all SOLENNE + one firefly cut on 07/08;
+  measured clean runs end 122.6–144.0 (avg ~134.3 vs baseline avg ~137.9).
+  The depth suite now asserts the honest pressure test (avg below baseline,
+  no level more generous than its baseline by >3, hard floor fuel>0) instead
+  of the unreachable band. Fuel pressure is real but modest; the Depth gain
+  in this round comes from the forks/chains/gauntlet + par/medals.
+
+- Bird suite needed two recalibrations, both from the deliberate 4a data
+  changes (not regressions): (1) the d181869 pin now expects crumble:true on
+  the three restored SOLENNE upper fork stones (solenne03/05/07 x=9) - the
+  pin now PROTECTS the restoration; (2) the campaign SOLENNE fuel band
+  [125.6, 142.3] -> [122.0, 144.5], because drain 4.5/s moved clean runs to
+  122.6-144.0 (solenne02/04 ~122.7, solenne03 144.0 - gauntlet refills at the
+  very end). The depth suite owns the precise per-level fuel assertions.

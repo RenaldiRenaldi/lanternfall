@@ -31,7 +31,8 @@
       "width": 2.0,
       "depth": 2.3,
       "color": "gold",
-      "route": "upper"
+      "route": "upper",
+      "crumble": true
     },
     {
       "x": 13.5,
@@ -152,12 +153,12 @@
     {
       "x": 9,
       "y": 5.2,
-      "text": "TWO WAYS — GOLD ABOVE / TEAL BELOW"
+      "text": "TWO WAYS \u2014 GOLD ABOVE / TEAL BELOW"
     },
     {
       "x": 26,
       "y": 5.2,
-      "text": "TEAL STONE — THREE TEAL LIGHTS"
+      "text": "TEAL STONE \u2014 THREE TEAL LIGHTS"
     }
   ],
   "gauntlet": {

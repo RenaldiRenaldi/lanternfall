@@ -31,7 +31,8 @@
       "width": 2.0,
       "depth": 2.3,
       "color": "gold",
-      "route": "upper"
+      "route": "upper",
+      "crumble": true
     },
     {
       "x": 13.5,
@@ -159,12 +160,12 @@
     {
       "x": 9,
       "y": 5.2,
-      "text": "TWO WAYS — GOLD ABOVE / TEAL BELOW"
+      "text": "TWO WAYS \u2014 GOLD ABOVE / TEAL BELOW"
     },
     {
       "x": 20,
       "y": 6.3,
-      "text": "GOLD → TEAL → ROSE"
+      "text": "GOLD \u2192 TEAL \u2192 ROSE"
     }
   ],
   "fork": {

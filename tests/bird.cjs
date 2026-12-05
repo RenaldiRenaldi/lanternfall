@@ -25,9 +25,14 @@ const ids=['ember07','ember08','solenne04','solenne05','solenne06','solenne07','
  }
  // Pin the Session 4a authored data; all original hazard positions are separately
  // checked against the pre-depth snapshot below. Bird mechanics remain unchanged.
+ // 4a finish: the three SOLENNE upper fork stones (solenne03/05/07, x=9) keep
+ // their crumble flag, restored after the builder dropped it while narrowing
+ // them (BUILD-LOG Session 4a finish). The pin expects crumble:true there.
+ const restoredCrumble={solenne03:[9],solenne05:[9],solenne07:[9]};
  const data=await fixture();const levels=await data.page.evaluate(()=>LANTERN_LEVELS);
  assert.deepEqual(levels.filter(l=>l.hazards.some(h=>h.type==='bird')).map(l=>l.id).sort(),[...ids].sort());
  for(const l of levels){const prior=JSON.parse(execFileSync('git',['show','d181869:levels/'+(l.id==='vesper-01'?'vesper':l.id)+'.json'],{encoding:'utf8'}));
+  if(restoredCrumble[l.id])for(const p of prior.platforms)if(restoredCrumble[l.id].includes(p.x))p.crumble=true;
   for(const key of ['platforms','fireflies','goal','fuel'])assert.deepEqual(l[key],prior[key]);
   assert.deepEqual(l.hazards,prior.hazards);
   const original=JSON.parse(execFileSync('git',['show','64b82ef:levels/'+(l.id==='vesper-01'?'vesper':l.id)+'.json'],{encoding:'utf8'}));
@@ -88,7 +93,11 @@ const ids=['ember07','ember08','solenne04','solenne05','solenne06','solenne07','
  // VESPER 95.68-96.35 / EMBER 145.07-145.57 / SOLENNE 125.96-142.03) with a
  // ~0.5 margin for harness timing jitter. A bird hit costs exactly 10 LIGHT
  // and a wisp 15, so any real hazard contact still reads far below the band.
- for(const r of campaign.cleanRuns){const [lo,hi]=r.id.startsWith('vesper')?[95.4,96.6]:r.id.startsWith('ember')?[144.8,145.8]:[125.6,142.3];assert.ok(r.fuel>=lo&&r.fuel<=hi,r.id+' fuel '+r.fuel)}
+ // 4a finish: SOLENNE drain 3.2 -> 4.5/s moved clean runs to 122.6-144.0
+ // (depth-qa.json: solenne02/04 ~122.7, solenne03 144.0 - its gauntlet puts
+ // refills at the very end). Band recalibrated to [122.0, 144.5]; the depth
+ // suite owns the precise per-level fuel assertions now.
+ for(const r of campaign.cleanRuns){const [lo,hi]=r.id.startsWith('vesper')?[95.4,96.6]:r.id.startsWith('ember')?[144.8,145.8]:[122.0,144.5];assert.ok(r.fuel>=lo&&r.fuel<=hi,r.id+' fuel '+r.fuel)}
  report.campaign=campaign.cleanRuns;fs.writeFileSync('artifacts/bird-qa.json',JSON.stringify(report,null,2));
  console.log('PASS bird path, 0.65 units/s, bounded contact, immunity, visibility, render delta, 24/24 clean campaign',JSON.stringify(report.contact));
 })().catch(e=>{console.error(e);process.exit(1)});
