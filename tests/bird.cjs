@@ -12,7 +12,7 @@ const ids=['ember07','ember08','solenne04','solenne05','solenne06','solenne07','
  const browser=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader'],executablePath:process.env.CHROMIUM_PATH||undefined});
  const errors=[],report={};
  async function fixture(w=1024,h=640,mode='normal'){
-  const context=await browser.newContext({viewport:{width:w,height:h},hasTouch:w===390,isMobile:w===390});
+  const context=await browser.newContext({viewport:{width:w,height:h},hasTouch:w===390,isMobile:w===390,serviceWorkers:'block'});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.addInitScript(()=>{let callbacks=[],time=performance.now();window.requestAnimationFrame=f=>callbacks.push(f);window.__advance=(ms=50)=>{time+=ms;const b=callbacks;callbacks=[];b.forEach(f=>f(time))}});

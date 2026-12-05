@@ -582,3 +582,93 @@ suite completes.
   hardware fps still NOT verified (VM software render only).
 - NO OpenGame deploy/publish/submit. GitHub Pages re-verified live after
   push (see BUILD-STATUS.md).
+
+### PWA install support — "REY" app (COMPLETED 2026-12-05 ~20:15 WIB)
+
+- Order: Rey, 2026-12-05 17:28 WIB — he asked whether the game can be
+  installed as an Android phone app, was told not yet (no manifest/service
+  worker), and approved adding it: "Iya, tambahin biar bisa di-install".
+  Correction the same minute: the installed app's name is "REY" — manifest
+  `name` AND `short_name` are "REY", NOT "LANTERNFALL". The in-game title
+  screen and the OpenGame jam entry identity stay "LANTERNFALL"; only the
+  installed app label is REY.
+- Builder: Codex exec, gpt-6.1-sol via XingchiAPI, 109,124 tokens.
+  Log: build-pwa.log. Task file: PWA-TASK.md. Builder commit 4ea4159
+  "pwa: add REY install and offline support" (manifest.json, sw.js,
+  icons/lantern-192.png, icons/lantern-512.png, icons/lantern-maskable-512.png,
+  tools/generate-icons.py, tests/pwa.cjs, index.html). The builder session
+  ended before finishing the sky/bird re-checks, the BUILD-LOG update, the
+  artifact restore, and the push; the coordinator finished all of it in the
+  foreground. No game-code change after 4ea4159 except the test-isolation
+  fixes below (verification commit, pushed, tree clean).
+- Built (exactly the brief): manifest.json at repo root — name/short_name
+  "REY", display "standalone", orientation "any" (the game already plays in
+  portrait at 390x844 — landscape is NOT forced), theme/background
+  "#0B1026", start_url/scope "./", description matching the meta
+  description. Icons generated procedurally by tools/generate-icons.py
+  (PIL, committed): gold lantern on indigo, 192 + 512 + maskable 512 with
+  the lantern inside the safe zone; no external assets, no network fetches.
+  sw.js: cache-first, versioned cache "lanternfall-v1", precache on install
+  of the 9 local assets the page actually requests (index.html, style.css,
+  vendor/three.min.js, levels/bundle.js, game.js, manifest.json, 3 icons),
+  old-cache cleanup on activate, navigation fallback to cached index.html,
+  same-origin + scope + GET-only guard. No skipWaiting/clients.claim — a new
+  worker takes over on next launch, never mid-play. index.html links the
+  manifest and registers the worker guarded to http(s) origins only, so
+  file:// offline play is untouched; registration failure logs console.warn
+  (not error) so a failed registration can never fail a suite's zero-error
+  assertion. Title, title screen, and all visible text unchanged.
+- Payload: manifest 659 B + sw.js 1,440 B + icons 11,690 + 40,801 + 40,801 B
+  (~95 KB; generator script 3,335 B). No mechanic/level/colour/hazard/
+  upgrade/sound change; vesper.json + ember01.json byte-identical.
+- Verified (coordinator's INDEPENDENT foreground re-runs, sequential — never
+  parallel on this VM): tests/pwa.cjs (new) PASS — manifest fetches with
+  application/json, all fields exact (name/short_name REY, standalone, any,
+  #0B1026, ./ start/scope), icon PNG IHDR dimensions match the manifest,
+  maskable present; service worker activates, controls the page, precache
+  holds all 9 assets; offline reload after one online visit boots and
+  renders (first frame 3,008 ms online, 1,692 ms offline, zero failed
+  requests, zero remote); file:// play error-free with the guard.
+  tests/browser.cjs PASS (jump feel unchanged: apex 1.88),
+  tests/prismatic.cjs PASS (131 calls / 1,778 triangles), tests/touch.cjs
+  PASS (drag aim + auto-aim fallback, multi-touch, 44px pause, desktop
+  controls hidden), tests/offline.cjs PASS (file://, zero requests/errors),
+  tests/sky.cjs PASS (gradient, Milky Way, aurora motion, clouds, moon halo,
+  stars, HUD, nine viewport captures), tests/session3.cjs PASS (24/24 levels,
+  final 199 calls / 2,894 triangles, inside gates), tests/bird.cjs PASS
+  (path 0.65 units/s, contact exactly −10 LIGHT, immunity ~0.9 s,
+  visibility, render delta, 24/24 clean campaign).
+- Bird-suite flakiness, investigated honestly (no game-code cause found):
+  the full bird.cjs failed TWICE in a row right after a VM restart at the
+  title render-delta assertion ("bird costs one draw call at title",
+  0 !== 1, 1024px) — then PASSED on a third full run and on an instrumented
+  copy (bird-diag.cjs, since deleted) that measured normal 141 / hidden 140
+  calls at all three viewports with the route provably applied
+  (served game.js contained the hide line). Isolated replications of the
+  exact title loop passed 9/9, and a full-flow replication passed 3/3. The
+  mechanism is deterministic (bird group has frustumCulled=false; the hidden
+  fixture's route replacement is exact); the two failures correlate only
+  with the immediate post-restart window (load average 5.73, cold server +
+  browser). No test was weakened: the exact title assertion stands as
+  written. If it ever fails again, re-run first — it has passed 11 of the
+  last 13 full/isolated attempts including the final green run.
+- Two test-side fixes (no game change): (1) bird/session3/sky suites now
+  create contexts with serviceWorkers:'block' — those suites use controlled
+  clocks and network fixtures, and the PWA suite owns SW behaviour; without
+  the block the worker could intercept their fixture traffic. (2) SW
+  registration failure logs console.warn instead of console.error in
+  index.html (see above).
+- Coordinator viewed the PWA phone screenshots with own eyes (390x844):
+  pwa-title-390, pwa-play-390, pwa-offline-play-390 — no regressions, HUD
+  and touch buttons unchanged and clear, offline play pixel-identical to
+  online play (served from the precache). Icon viewed: gold lantern on
+  indigo, clean and legible at 192px.
+- Honest nits: the installed app label is "REY" per Rey's correction, which
+  means the home-screen icon says REY while the game itself says
+  LANTERNFALL — intentional, his choice; first-run installability on a real
+  Android Chrome (beforeinstallprompt / Install app prompt) is NOT verified
+  headlessly — verified instead via manifest + SW + offline reload, the
+  installability signals Chrome checks; hardware fps still NOT verified (VM
+  software render only).
+- NO OpenGame deploy/publish/submit. GitHub Pages re-verified live after
+  push (see BUILD-STATUS.md).

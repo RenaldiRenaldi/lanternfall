@@ -10,7 +10,8 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
   fs.mkdirSync('artifacts',{recursive:true});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
     args:['--no-sandbox','--enable-unsafe-swiftshader']});
-  const context=await browser.newContext({viewport:{width:1024,height:640}});
+  // This suite rewrites network fixtures; the separate PWA suite owns SW behavior.
+  const context=await browser.newContext({viewport:{width:1024,height:640},serviceWorkers:'block'});
   const page=await context.newPage(),errors=[];
   const screenRenders={};
   page.on('pageerror',e=>errors.push(e.message));
@@ -98,7 +99,7 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     await page.setViewportSize({width:1024,height:640});await step();
   };
 
-  const fallbackContext=await browser.newContext({viewport:{width:800,height:600}});
+  const fallbackContext=await browser.newContext({viewport:{width:800,height:600},serviceWorkers:'block'});
   const fallback=await fallbackContext.newPage(),fallbackErrors=[];
   fallback.on('pageerror',e=>fallbackErrors.push(e.message));
   await fallback.addInitScript(()=>{
@@ -120,7 +121,7 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
   assert.deepEqual(fallbackErrors,[]);await fallbackContext.close();
   console.log('Passed storage fallback');
 
-  const hazardContext=await browser.newContext({viewport:{width:1024,height:640}});
+  const hazardContext=await browser.newContext({viewport:{width:1024,height:640},serviceWorkers:'block'});
   const hazardPage=await hazardContext.newPage(),hazardErrors=[];
   hazardPage.on('pageerror',e=>hazardErrors.push(e.message));
   await hazardPage.addInitScript(()=>{
