@@ -531,9 +531,11 @@ h1 span {
 }
 
 /* Touch-only layout; the keyboard/mouse layout above stays unchanged. */
+/* :not([hidden]) matters: author display:flex would otherwise beat the UA
+   [hidden] rule, leaving the buttons visible on title/select/shop screens. */
 #touch-controls { display: none; }
 .touch #game, .touch #touch-controls button { touch-action: none; }
-.touch #touch-controls {
+.touch #touch-controls:not([hidden]) {
   display: flex; position: absolute; left: 16px; right: 16px;
   bottom: calc(60px + env(safe-area-inset-bottom, 0px));
   justify-content: space-between; align-items: flex-end; pointer-events: none;
