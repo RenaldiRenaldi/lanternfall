@@ -423,3 +423,46 @@ suite completes.
   PASS (all eight pickups, lives, pause/jump/ghost/retry/resize assertions retained).
   Campaign storage/crumble/wisp/wind checks PASS so far; campaign traversal and
   final sky/viewport regression runs remain in progress. No completed claim yet.
+
+### Sky pixel QA and visual evidence — PASS
+
+- `node tests/sky.cjs`: PASS, exit 0. Actual screenshot pixels (Playwright's
+  bundled PNG decoder), controlled 50ms RAF, real keyboard/mouse, baseline
+  ec38ea7 fixtures and per-layer isolation. No existing harness was weakened.
+- Rendered zenith mean RGB 9.7/15.0/38.3 versus horizon 58.2/39.3/42.1:
+  visibly warmer/brighter horizon while the overall backdrop remains dark.
+- Milky Way: 580 clustered points, dense upper-third diagonal confirmed by
+  isolated pixels (16,332 changed pixels inside the tested band, none outside).
+  Two veils change position over 5 seconds, peak alpha .115 teal / .055 rose.
+  Three clouds move only ~1–4px at 1024 over 5 seconds; separate depth layers.
+- Moon radius 1.35, three soft halos; isolated halo mean difference falls from
+  3.76 near the disc to zero in the far annulus. World anchor retained.
+- 52 hero stars (seven glow/twinkle), original 220-star field preserved.
+  Upper-sky bright pixels: 1024 = 246 vs old 0; 512 = 543 vs 386;
+  390 = 237 vs 0. The 512 count also includes existing UI pixels.
+- Foreground platform samples are EXACTLY unchanged: 1024 lit/ghost means
+  215.68/68.33; 512 = 206.36/80.33. At 390 the visible lit sample is identical
+  (172.16); the sampled distant ghost lies outside the narrow viewport.
+  All three sizes separately assert zero added sky-detail pixels in HUD regions
+  against an otherwise identical detail-disabled fixture. Touch bounds checked.
+- Added render budget: +13 calls / +52 triangles in initial play, below the
+  requested +15/+500 caps. Title is +12 calls / +20 triangles. No textures,
+  dependencies, fetches or build step. Runtime payload 784,873 bytes versus
+  776,568 before (+8,305 bytes, 1.07%).
+- Personally viewed all NINE screenshots at native size: `sky-title-`,
+  `sky-vesper-`, `sky-ember-teal-` at 1024×640, 512×320 and 390×844.
+  Indigo/violet/rose horizon, stellar river, dim veils and broad cloud puffs
+  read at every size; gold/teal/rose edge patterns and keeper remain clear.
+  Phone HUD and touch controls have no overlap with the new sky details.
+- Honest existing-layout nits: a TRUE 512×320 viewport clips the title vertically
+  (earlier 512 review sheets were resized 1024 compositions); desktop Sound
+  crowds pause at that size. Narrow EMBER tutorial signs overlap each other.
+  Those UI/layout issues are unchanged and outside the SKY ONLY permission.
+  The retained moon anchor sits partly behind desktop title lettering; the
+  HUD exclusion mask protects Sound where its bounds approach the moon.
+  Hardware FPS is still unverified; all runs use software WebGL.
+- Existing browser, prismatic and touch suites PASS. The 24-level campaign is
+  still running (VESPER complete; EMBER underway). One final offline attempt
+  under three concurrent software-rendering browsers measured 12,736ms and
+  correctly FAILED the unchanged 10s startup gate. Earlier checkpoint was
+  3,700ms; a final isolated offline rerun is required before shipping.
