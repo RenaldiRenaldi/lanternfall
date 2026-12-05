@@ -178,11 +178,11 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
 
   const windRun=async(enabled)=>{
     // Identical geometry/input; the control fixture removes only the wind field.
-    if(!enabled)await hazardPage.route('**/levels/bundle.js',async route=>{
-      const response=await route.fetch(),body=await response.text();
+    await hazardPage.route('**/levels/bundle.js',async route=>{
+      const body=fs.readFileSync('levels/bundle.js','utf8');
       const levels=JSON.parse(body.slice(body.indexOf('=')+1).trim().replace(/;$/,''));
-      levels.find(l=>l.id==='vesper04').hazards=levels.find(l=>l.id==='vesper04').hazards.filter(h=>h.type!=='wind');
-      await route.fulfill({response,body:'window.LANTERN_LEVELS='+JSON.stringify(levels)+';'});
+      if(!enabled)levels.find(l=>l.id==='vesper04').hazards=levels.find(l=>l.id==='vesper04').hazards.filter(h=>h.type!=='wind');
+      await route.fulfill({contentType:'application/javascript',body:'window.LANTERN_LEVELS='+JSON.stringify(levels)+';'});
     });
     const u=new URL(base);u.searchParams.set('level','vesper04');await hazardPage.goto(u.href);
     await hazardPage.waitForFunction(()=>window.Lanternfall);await hs();
