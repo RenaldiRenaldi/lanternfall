@@ -647,8 +647,7 @@
     sprite.position.set(sign.x, sign.y, 0); sprite.scale.set(7.5, .73, 1);
     scene.add(sprite); return { sprite, x: sign.x };
   });
-  // Exactly three authored hazard families: drifting gloom wisps, airborne wind,
-  // and per-platform crumbling stone (the sea remains the universal floor).
+  // Authored hazards; seabirds keep a generous band above the main route.
   const wisps = (level.hazards || []).filter((h) => h.type === "wisp").map((h) => {
     const group = new T.Group(); scene.add(group);
     const body = mesh(new T.IcosahedronGeometry(.48, 1),
@@ -663,6 +662,36 @@
     }
     group.position.set(h.x,h.y,-.2);
     return {...h,group,body,ring,beads};
+  });
+  // One mesh, ten flat triangles: dark seabird, pale belly and warm wing edges.
+  // Constant horizontal speed, reflected at the band ends; no dives or targeting.
+  function birdPose(b, time) {
+    const width = b.x2-b.x1, travel = (time*b.speed+b.phase) % (2*width);
+    return {x:b.x1+(travel<=width?travel:2*width-travel),
+      y:b.y+Math.sin(time*.8+b.phase)*b.bob, facing:travel<=width?1:-1};
+  }
+  const birds = (level.hazards || []).filter(h=>h.type === "bird").map(h=>{
+    const vertices=[], tints=[], wingVertices=[];
+    function triangle(points,color,wing=false) {
+      const c=new T.Color(color);
+      for(const [x,y] of points){if(wing)wingVertices.push(vertices.length/3);vertices.push(x,y,0);tints.push(c.r,c.g,c.b);}
+    }
+    triangle([[-.42,0],[.32,.2],[.46,-.08]],0x202337);
+    triangle([[-.42,0],[.46,-.08],[-.18,-.2]],0x323449);
+    triangle([[-.28,-.07],[.35,-.08],[-.12,-.16]],0xd7b99a);
+    triangle([[.28,.12],[.43,.29],[.57,.08]],0x282b3f);
+    triangle([[.51,.16],[.73,.1],[.54,.05]],0xc9a783);
+    triangle([[-.3,0],[-.68,.16],[-.59,-.14]],0x38394c);
+    for(const side of [-1,1]){
+      triangle([[0,.04],[side*1.02,.46],[side*.58,-.09]],0x24283d,true);
+      triangle([[0,.04],[side*.99,.48],[side*1.02,.40]],0xc5a58d,true);
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+    geometry.setAttribute("color",new T.Float32BufferAttribute(tints,3));
+    const group=mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false}),0,0,.1);
+    group.frustumCulled=false;
+    return {...h,group,wingVertices,rest:vertices};
   });
   const winds = (level.hazards || []).filter((h) => h.type === "wind").map((h) => {
     const group = new T.Group(); scene.add(group);
@@ -1285,6 +1314,24 @@
         }
       }
     }
+    if (hazardInvuln <= 0) {
+      for (const b of birds) {
+        const p=birdPose(b,elapsed);
+        if (Math.hypot(player.x-p.x,player.y+.75-p.y) < .72) {
+          fuel=Math.max(0,fuel-10); hazardInvuln=1;
+          const away=player.x<p.x?-1:1;
+          // A tiny nudge only on safe support. Never add lateral motion in air
+          // or toward a ledge; the small upward lift cannot remove support.
+          const support=platforms.find(p=>player.grounded && !p.crumbled &&
+            matches(p.color) && isLit(p.x,p.y) && Math.abs(player.y-p.y)<.1 &&
+            Math.abs(player.x+away*.3-p.x)<p.width/2-.5);
+          player.vx=support?away*.6:0;
+          player.vy=Math.max(player.vy,1.2); player.grounded=false;
+          sound("hazard-hit"); notify("SEABIRD · −10 LIGHT",1.2);
+          break;
+        }
+      }
+    }
     if (player.y < level.hazards.find((h) => h.type === "sea").y) {
       loseLife();
       return;
@@ -1334,6 +1381,14 @@
         w.y + Math.sin(simTime*w.speed*.73+w.phase)*w.rangeY,-.2);
       w.group.rotation.z = simTime*.28;
       w.ring.material.opacity = .58 + .16*Math.sin(simTime*3+w.phase);
+    });
+    birds.forEach(b=>{
+      const pose=birdPose(b,elapsed);
+      b.group.position.set(pose.x,pose.y,.1); b.group.scale.x=pose.facing;
+      const points=b.group.geometry.attributes.position;
+      const flap=Math.sin(elapsed*2.2)*.2;
+      b.wingVertices.forEach(i=>{points.array[i*3+1]=b.rest[i*3+1]+Math.abs(b.rest[i*3])*flap;});
+      points.needsUpdate=true;
     });
     winds.forEach((w) => w.streaks.forEach((st) => {
       const bandWidth=w.x2-w.x1;
@@ -1515,7 +1570,7 @@
       effects:upgradeEffects(),
       bank:profile.bank,
       profile:JSON.parse(JSON.stringify(profile)),
-      hazards:{wisps:wisps.map(w=>({x:w.group.position.x,y:w.group.position.y,invulnerable:hazardInvuln})),
+      hazards:{birds:birds.map(b=>({...birdPose(b,elapsed),invulnerable:hazardInvuln})),wisps:wisps.map(w=>({x:w.group.position.x,y:w.group.position.y,invulnerable:hazardInvuln})),
         winds:winds.map(w=>({x1:w.x1,x2:w.x2,y1:w.y1,y2:w.y2,direction:w.direction,strength:w.strength})),
         crumble:platforms.map((p,i)=>({index:i,time:p.crumbleTime,crumbled:p.crumbled,alpha:p.stone.uniforms.crumbleAlpha.value}))},
       lanternColor,

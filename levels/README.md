@@ -25,13 +25,20 @@ and platform Y values refer to feet/top.
 - `signs`: optional one-line tutorial labels `{x,y,text}` in world space.
   Signs introduce a mechanic the first time it appears; EMBER 01's signs are
   not repeated.
-- `hazards`: every level has `{type:"sea",y}`. The only additional types are:
+- `hazards`: every level has `{type:"sea",y}`. The additional types are:
   - `{type:"wisp",x,y,rangeX,rangeY,speed,phase}`: a slow, looping drift
     around its authored center. Contact removes exactly 15 LIGHT and knocks
     the keeper away; contact immunity lasts about one second.
   - `{type:"wind",x1,x2,y1,y2,direction,strength}`: a visible horizontal
     band that steadily accelerates an airborne keeper. Grounded keepers are
     unaffected. Direction is -1 or +1.
+  - `{type:"bird",x1,x2,y,bob,speed,phase}`: constant-speed horizontal patrol,
+    reflecting at x1/x2, with `sin(elapsed*.8+phase)*bob` vertical motion.
+    Phase is a travel offset in units. Slow wing flaps, warm rim/pale belly;
+    contact costs 10 LIGHT, shared one-second immunity, upward lift 1.2 and
+    at most 0.6 units/s sideways on safe support (zero near ledges/in air).
+    Exactly one in EMBER 07–08 and SOLENNE 04–08, high above normal jumps.
+    EMBER 07 alone introduces it with a sign; no hit is needed to pass.
 - `goal`: lighthouse base and completion position; land within one unit of X.
 - `charts`: time target, firefly target, and three result descriptions.
 

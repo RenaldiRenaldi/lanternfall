@@ -115,6 +115,15 @@
       "rangeY": 0.45,
       "speed": 0.7,
       "phase": 3.5
+    },
+    {
+      "type": "bird",
+      "x1": 2,
+      "x2": 10,
+      "y": 6.4,
+      "bob": 0.16,
+      "speed": 0.65,
+      "phase": 0
     }
   ],
   "goal": {
@@ -134,7 +143,7 @@
     {
       "x": 10,
       "y": 5.1,
-      "text": "GOLD TO TEAL — CHANGE LIGHT MID-CROSSING"
+      "text": "GOLD TO TEAL \u2014 CHANGE LIGHT MID-CROSSING"
     }
   ]
 }

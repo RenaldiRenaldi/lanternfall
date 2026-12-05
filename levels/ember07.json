@@ -104,6 +104,15 @@
       "rangeY": 0.45,
       "speed": 0.7,
       "phase": 4.8999999999999995
+    },
+    {
+      "type": "bird",
+      "x1": 2,
+      "x2": 10,
+      "y": 6.4,
+      "bob": 0.16,
+      "speed": 0.65,
+      "phase": 0
     }
   ],
   "goal": {
@@ -118,5 +127,12 @@
       "Gather every firefly",
       "Arrive within 48 seconds"
     ]
-  }
+  },
+  "signs": [
+    {
+      "x": 3,
+      "y": 4.4,
+      "text": "SEABIRD \u00b7 SLOW WING \u2014 WAIT FOR IT TO PASS"
+    }
+  ]
 }
