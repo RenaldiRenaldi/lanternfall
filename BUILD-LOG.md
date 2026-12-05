@@ -712,3 +712,20 @@ suite completes.
   depth.cjs separately tests both branches. Updated exact platform/share
   expectations to the new authored counts; no completion, life, pickup,
   economy, hazard, or performance assertion removed.
+
+### Session 4a — verification fixes in progress
+
+- Viewed all four crossings at 1024px and 512px. Gold solid edges and teal
+  dotted lower stones distinguish the fork. Signs retain the existing sprite
+  typography (small at 512px); no sign renderer or play HUD changed.
+- The first 512px captures hit a cleared WebGL buffer during asynchronous
+  resize. The depth harness now waits for resize and renders two frames.
+- The new medal exposed clipping on the existing 512x320 completion layout.
+  Added compact CSS scoped to `#screen:has(#level-medal)` at short heights;
+  no play HUD, bird, sky, or other screen changed.
+- Bumped the existing offline cache version to `lanternfall-v2-depth` so
+  installed clients can receive the changed bundle/UI. Updated the PWA
+  suite's exact cache-name fixture; no caching strategy or asset list changed.
+- Bird fixture now pins the authored d181869 level data and additionally
+  compares every hazard, goal and name against 64b82ef. Its bird motion,
+  damage, immunity, render and visibility assertions remain unchanged.

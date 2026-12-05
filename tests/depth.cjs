@@ -41,9 +41,9 @@ const base=process.argv[2]||'http://127.0.0.1:8000';
     landings=[];let current=0,jumping=false,switched=false;
     if(captureAt!==null){
       await page.screenshot({path:`artifacts/depth-${data.id}-1024.png`});
-      await page.setViewportSize({width:512,height:320});await step();
+      await page.setViewportSize({width:512,height:320});await page.waitForTimeout(100);await step(2);
       await page.screenshot({path:`artifacts/depth-${data.id}-512.png`});
-      await page.setViewportSize({width:1024,height:640});await step();captureAt=null;
+      await page.setViewportSize({width:1024,height:640});await page.waitForTimeout(100);await step(2);captureAt=null;
     }
     await page.keyboard.down('KeyD');
     for(let frame=0;frame<1600;frame++){
@@ -91,6 +91,8 @@ const base=process.argv[2]||'http://127.0.0.1:8000';
         const path=[d.platforms[f.entry],...route,d.platforms[f.rejoin]];
         assert.ok(path.every((p,i)=>i===0||(p.x>path[i-1].x&&p.x-path[i-1].x<6&&p.y-path[i-1].y<1.9)),'both routes rejoin within jump reach');
       }
+      assert.equal(Boolean(d.chain),id==='solenne05','chain remains on SOLENNE 05');
+      assert.equal(Boolean(d.gauntlet),id==='solenne03','gauntlet remains on SOLENNE 03');
       if(d.chain)assert.deepEqual(d.chain.map(i=>d.platforms[i].color),['gold','teal','rose']);
       if(d.gauntlet){
         const g=d.gauntlet,p=d.platforms[g.platform];
@@ -104,17 +106,25 @@ const base=process.argv[2]||'http://127.0.0.1:8000';
       if(d.chain&&branch==='upper')assert.ok(d.chain.every(i=>landings.some(l=>l.x===d.platforms[i].x&&l.color===d.platforms[i].color)));
       assert.match(await page.locator('#level-medal').textContent(),/PAR \d+:\d+ — (GOLD|SILVER|BRONZE|NO MEDAL)/);
       evidence.push({id,branch,elapsed:done.elapsed,fuel:done.fuel,lives:done.lives,collected:done.collected,landings:[...landings]});
+      fs.writeFileSync('artifacts/depth-routes.json',JSON.stringify(evidence,null,2));
       console.log('Route',evidence.at(-1));
       if(id==='solenne05'&&branch==='upper'){
         await page.screenshot({path:'artifacts/depth-medal.png'});
-        await page.setViewportSize({width:512,height:320});await step();
+        await page.setViewportSize({width:512,height:320});await page.waitForTimeout(100);await step(2);
         await page.screenshot({path:'artifacts/depth-medal-512.png'});
-        await page.setViewportSize({width:1024,height:640});await step();
+        await page.setViewportSize({width:1024,height:640});await page.waitForTimeout(100);await step(2);
       }
     }
   }
   for(const id of ['ember06','solenne03','solenne05','solenne07'])assert.ok(evidence.find(e=>e.id===id&&e.branch==='lower').elapsed>evidence.find(e=>e.id===id&&e.branch==='upper').elapsed,id+' upper route is faster');
   await openLevel('vesper-01');
+  const levels=await page.evaluate(()=>LANTERN_LEVELS);
+  assert.equal(levels.length,24);
+  for(const l of levels){
+    assert.ok(Number.isInteger(l.par)&&l.par>0,l.id+' has a whole-second par');
+    assert.equal(l.fuel.drain,l.world==='SOLENNE'?4.5:3.2);
+    assert.equal(l.charts.fireflyTarget,l.fireflies.length);
+  }
   assert.deepEqual(await page.evaluate(()=>[10,10.001,12.5,12.501,16,16.001].map(t=>Lanternfall.medalFor(t,10))),['gold','silver','silver','bronze','bronze',null]);
   await start();const win=await completeLevel();
   assert.equal(win.profile.bestLevels['vesper-01'].medal,'gold');
@@ -122,6 +132,7 @@ const base=process.argv[2]||'http://127.0.0.1:8000';
   assert.equal((await snap()).profile.bestLevels['vesper-01'].medal,'gold');
   await page.click('#select-open');
   assert.equal(await page.locator('[data-level="vesper-01"] .medal.gold').count(),1);
+  await page.screenshot({path:'artifacts/depth-medal-select.png'});
   // Exercise the same completion/save path with localStorage denied.
   await page.goto(base+'?level=vesper-01&storage=session');await page.waitForFunction(()=>window.Lanternfall);await step();await start();
   await completeLevel();

@@ -581,3 +581,21 @@ h1 span {
 .medal.silver { color: #d3e4ef; }
 .medal.bronze { color: #e5a075; }
 #level-medal { margin: 0 0 14px; }
+@media (max-height: 480px) {
+  /* Keep the new medal and completion controls visible on short screens. */
+  #screen:has(#level-medal) { justify-content: flex-start; overflow-y: auto; padding-top: 12px; padding-bottom: 24px; }
+  #screen:has(#level-medal) h1 { font-size: 28px; margin: 8px 0; letter-spacing: -2px; }
+  #screen:has(#level-medal) #screen-rule { font-size: 9px; letter-spacing: 3px; margin: 8px 0; }
+  #screen:has(#level-medal) #screen-description { display: none; }
+  #screen:has(#level-medal) #results { margin: 10px 0; }
+  #screen:has(#level-medal) #level-medal { margin-bottom: 8px; }
+  #screen:has(#level-medal) .stats { font-size: 18px; gap: 24px; }
+  #screen:has(#level-medal) .stats small { font-size: 7px; margin-top: 3px; }
+  #screen:has(#level-medal) .charts { margin: 10px 0; }
+  #screen:has(#level-medal) .chart { width: 28px; height: 28px; }
+  #screen:has(#level-medal) .primary { padding: 10px 14px; margin: 6px 0; min-width: 180px; font-size: 11px; }
+  #screen:has(#level-medal) #next-level { margin-left: 12px; font-size: 11px; }
+  #screen:has(#level-medal) .secondary { padding: 5px 0; font-size: 11px; }
+  #screen:has(#level-medal) .screen-bottom { display: none; }
+}
+.level-choice .medal { font-size: 12px; }

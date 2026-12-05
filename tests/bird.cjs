@@ -23,12 +23,16 @@ const ids=['ember07','ember08','solenne04','solenne05','solenne06','solenne07','
   await page.goto(base+'?level=ember07');await page.waitForFunction(()=>window.Lanternfall);await step();
   return {context,page,step,snap};
  }
- // Verify exactly the authorised levels, without layout edits.
+ // Pin the Session 4a authored data; all original hazard positions are separately
+ // checked against the pre-depth snapshot below. Bird mechanics remain unchanged.
  const data=await fixture();const levels=await data.page.evaluate(()=>LANTERN_LEVELS);
  assert.deepEqual(levels.filter(l=>l.hazards.some(h=>h.type==='bird')).map(l=>l.id).sort(),[...ids].sort());
- for(const l of levels){const prior=JSON.parse(execFileSync('git',['show','6ef4904:levels/'+(l.id==='vesper-01'?'vesper':l.id)+'.json'],{encoding:'utf8'}));
+ for(const l of levels){const prior=JSON.parse(execFileSync('git',['show','d181869:levels/'+(l.id==='vesper-01'?'vesper':l.id)+'.json'],{encoding:'utf8'}));
   for(const key of ['platforms','fireflies','goal','fuel'])assert.deepEqual(l[key],prior[key]);
-  assert.deepEqual(l.hazards.filter(h=>h.type!=='bird'),prior.hazards);
+  assert.deepEqual(l.hazards,prior.hazards);
+  const original=JSON.parse(execFileSync('git',['show','64b82ef:levels/'+(l.id==='vesper-01'?'vesper':l.id)+'.json'],{encoding:'utf8'}));
+  assert.deepEqual(l.hazards,original.hazards,'Session 4a must not move/remove any hazard');
+  assert.deepEqual(l.goal,original.goal);assert.equal(l.name,original.name);
   if(ids.includes(l.id))assert.equal(l.hazards.filter(h=>h.type==='bird').length,1);
  }
  await data.page.click('#primary');let maxSpeed=0,previous=await data.snap();

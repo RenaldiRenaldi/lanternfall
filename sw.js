@@ -1,4 +1,4 @@
-const CACHE_NAME = "lanternfall-v1";
+const CACHE_NAME = "lanternfall-v2-depth";
 const PRECACHE_URLS = [
   "./index.html",
   "./style.css",
