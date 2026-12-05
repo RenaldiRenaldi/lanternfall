@@ -299,3 +299,58 @@ then run `node tests/browser.cjs`, `node tests/prismatic.cjs`, and
 - Evidence: artifacts/keeper-beam-*.png (including *-512-review.png),
   keeper-beam-vesper-qa.json, keeper-beam-prismatic-qa.json and
   keeper-beam-offline-qa.json. Earlier beam/v2/prismatic images are preserved.
+
+## Session 3 — 24-crossing campaign finish (2026-12-05)
+
+Completed the existing Session 3 implementation rather than rebuilding it.
+The content/engine commits 89a6fb7, d9c8d7e and ec2b5bb are retained.
+
+- Campaign: VESPER `vesper-01`, `vesper02`–`vesper08`; EMBER
+  `ember01`–`ember08`; SOLENNE `solenne01`–`solenne08` (8 each, 24 total).
+  VESPER has 0/59 coloured platforms; EMBER 17/55 (30.9%); SOLENNE
+  24/64 (37.5%), with gold/teal/rose/ANY in every SOLENNE crossing.
+- Hazards: airborne wind first in VESPER 04, drifting gloom wisps first in
+  EMBER 02 (15 LIGHT, knockback, one-second immunity), and SOLENNE-only
+  crumble (1.5 s hold, 0.5 s visible fade, then gone for the attempt).
+  The sea is the existing fall boundary. No additional movement/weapon verbs.
+- Progression: title entry, persisted locked level map, automatic or manual next
+  crossing, carried lives, fresh level fuel/pickups, world-end shop/story captions,
+  run bank, new-game reset, and local per-world/total time and score records.
+- Procedural WebAudio: jump/land/pickup/colour-switch/hit/death/win and ambient
+  wind/waves; gesture start and persistent mute. No external media/network.
+- Finish fixes: actual shader alpha now fades crumbling stone; fuel bar divides
+  by upgraded capacity; SOLENNE frames its full route/lighthouse; compact menus
+  support 512px review. Upgrade limits follow the requested three TOTAL tiers
+  including the starting tier: 100/125/150 LIGHT, 3.8/4.2/4.6 lit radius,
+  0.85/1.36/1.87 magnet radius. Two purchases cost 6 then 12 fireflies.
+  The inherited fourth tier (175/5.0/2.55) was removed and old profiles clamped.
+
+### Test changes and rationale
+
+- Browser progression expectations now follow VESPER 01 → 02 rather than the
+  former two-fixture VESPER → EMBER shortcut; map unlock and carried lives remain
+  asserted. Death tests move off spawn while aiming away so retries genuinely
+  exercise the fall boundary. No death/life assertions removed.
+- Prismatic fixture is selected by ID; all 24 IDs are compared as a sorted set
+  because packed source order differs from campaign order. Colour/cooldown/fall/
+  pickup assertions remain; explicit default VESPER assertion added.
+- Campaign test uses only real keys/mouse and read-only snapshots. Fixed missing
+  controlled clock on its fallback-storage page and advanced initial frames
+  before waiting for render on new hazard pages. These were harness defects.
+  Upgrade assertions now enforce the requested caps instead of the inherited
+  fourth tier. Added retained-life, actual crumble-alpha, and on-screen SOLENNE
+  lighthouse assertions. Screenshots and JSON reports are reproducible outputs.
+
+- Further finish fixes: gust drift now participates in airborne velocity targeting
+  so ordinary input acceleration cannot erase it on the next tick. World/total
+  records aggregate unique crossings and require all 8/24 completions; selecting
+  or replaying a finale cannot create an incomplete world/total record.
+- Campaign harness repair: its EMBER → SOLENNE branch incorrectly used `i < 15`
+  at index 15; changed to `i < 23` to navigate both world boundaries. The first
+  run proved 16 crossings before exposing this test defect. Wind QA now jumps
+  to the launch stone and compares identical VESPER 04 geometry, with only wind
+  removed in a served control fixture. The >0.15-unit push assertion is retained.
+  Contact is sampled every 10 ms to inspect knockback before control deceleration.
+
+Final verification results and visual review follow below when the foreground
+suite completes.

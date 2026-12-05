@@ -115,6 +115,7 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
   await fallback.waitForFunction(()=>window.Lanternfall.snapshot().render.calls>0);
   assert.ok((await fallback.evaluate(()=>Lanternfall.snapshot().profile.unlocked)).includes('vesper-01'));
   assert.deepEqual(fallbackErrors,[]);await fallbackContext.close();
+  console.log('Passed storage fallback');
 
   const hazardContext=await browser.newContext({viewport:{width:1024,height:640}});
   const hazardPage=await hazardContext.newPage(),hazardErrors=[];
@@ -131,42 +132,49 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
   await hazardPage.waitForFunction(()=>window.Lanternfall.snapshot().render.calls>0);await hazardPage.click('#primary');await hs();
   const hData=await hazardPage.evaluate(()=>Lanternfall.levelData());
   let c=0,j=false;await hazardPage.keyboard.down('KeyD');
-  while(c<2){
+  for(let frame=0;c<2&&frame<300;frame++){
     const a=await hSnap(),p=hData.platforms[c],n=hData.platforms[c+1];await hAim(a.player.x+5,a.player.y+.1);
+    assert.equal(a.state,'playing','crumble approach must remain alive');
     if(!j&&a.player.grounded&&a.player.x>p.x+p.width/2-.55){await hazardPage.keyboard.down('Space');j=true}
     if(j&&a.player.x>n.x-.45)await hazardPage.keyboard.up('KeyD');
     if(j&&a.player.grounded&&a.player.x>p.x+p.width/2+.1){c++;j=false;await hazardPage.keyboard.up('Space');await hazardPage.keyboard.down('KeyD')}
     await hs();
   }
+  assert.equal(c,2,'crumble approach reaches the test stone');
   await hazardPage.keyboard.up('KeyD');
   let cs=await hSnap();assert.equal(cs.solid[2],true);assert.equal(cs.hazards.crumble[2].crumbled,false);
   await hs(34);cs=await hSnap();assert.ok(cs.hazards.crumble[2].time>=1.5);assert.equal(cs.hazards.crumble[2].crumbled,false);
   assert.ok(cs.hazards.crumble[2].alpha<.9,'the actual stone shader must visibly fade before losing collision');
   await hs(12);cs=await hSnap();assert.equal(cs.hazards.crumble[2].crumbled,true);assert.equal(cs.solid[2],false);
+  console.log('Passed crumble hold, shader fade and collision removal');
 
   const wu=new URL(base);wu.searchParams.set('level','ember02');await hazardPage.goto(wu.href);
   await hazardPage.waitForFunction(()=>window.Lanternfall);await hs();
   await hazardPage.waitForFunction(()=>window.Lanternfall.snapshot().render.calls>0);await hazardPage.click('#primary');await hs();
   const wd=await hazardPage.evaluate(()=>Lanternfall.levelData());
   let wi=0,wj=false,wsw=false;await hazardPage.keyboard.down('KeyD');
-  while(wi<4){
+  for(let frame=0;wi<4&&frame<600;frame++){
     const a=await hSnap(),p=wd.platforms[wi],n=wd.platforms[wi+1];await hAim(a.player.x+5,a.player.y+.1);
+    assert.equal(a.state,'playing','wisp approach must remain alive');
     if(wj&&!wsw&&n.color&&n.color!==a.lanternColor&&a.player.y>p.y+.55&&a.switchCooldown<=0){await hazardPage.keyboard.press({gold:'Digit1',teal:'Digit2',rose:'Digit3'}[n.color]);wsw=true}
     if(!wj&&a.player.grounded&&a.player.x>p.x+p.width/2-.55){await hazardPage.keyboard.down('Space');wj=true;wsw=false}
     if(wj&&a.player.x>n.x-.45)await hazardPage.keyboard.up('KeyD');
     if(wj&&a.player.grounded&&a.player.x>p.x+p.width/2+.1){wi++;wj=false;await hazardPage.keyboard.up('Space');await hazardPage.keyboard.down('KeyD')}
     await hs();
   }
+  assert.equal(wi,4,'wisp approach reaches the launch stone');
   await hazardPage.keyboard.up('KeyD');
   const before=await hSnap();await hAim(before.player.x+5,before.player.y+.1);
   await hazardPage.keyboard.down('KeyD');await hazardPage.keyboard.down('Space');
   let hit=null;
-  for(let i=0;i<90;i++){await hs();const z=await hSnap();if(z.hazards.wisps[0].invulnerable>.9){hit=z;break}}
+  // Observe contact at 10 ms resolution before normal input reduces knockback.
+  for(let i=0;i<450;i++){await hazardPage.evaluate(()=>__advance(10));const z=await hSnap();if(z.hazards.wisps[0].invulnerable>.9){hit=z;break}}
   await hazardPage.keyboard.up('Space');await hazardPage.keyboard.up('KeyD');
   assert.ok(hit,'the moving wisp should be touchable on its crossing');
   assert.ok(Math.abs((before.fuel-hit.fuel)-15-(hit.elapsed-before.elapsed)*3.2)<.2,'wisp damage is exactly 15 after accounting for normal drain');
   assert.ok(Math.abs(hit.player.vx)>4,'wisp contact knocks the keeper away');
   assert.ok(hit.hazards.wisps[0].invulnerable>0);
+  console.log('Passed wisp 15-LIGHT damage, knockback and immunity');
 
   const windRun=async(enabled)=>{
     // Identical geometry/input; the control fixture removes only the wind field.
@@ -202,6 +210,7 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
   const control=await windRun(false),wind=await windRun(true);
   assert.ok(Math.abs(wind.launch-control.launch)<.001,'same launch position for the wind comparison');
   assert.equal(control.wind,0);assert.equal(wind.wind,1);assert.ok(wind.end-control.end>.15,JSON.stringify({control,wind}));
+  console.log('Passed identical-layout wind comparison',JSON.stringify({control,wind}));
   assert.deepEqual([...errors,...hazardErrors],[]);await hazardContext.close();
 
   await openLevel('vesper-01');await step();
