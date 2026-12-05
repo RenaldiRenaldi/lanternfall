@@ -41,6 +41,7 @@
   }
   const profile = Object.assign(blankProfile(), readStored("lanternfall-profile",{}));
   profile.upgrades = Object.assign({capacity:0,radius:0,magnet:0},profile.upgrades||{});
+  for (const key of ["capacity","radius","magnet"]) profile.upgrades[key]=Math.max(0,Math.min(2,Math.floor(Number(profile.upgrades[key])||0)));
   profile.unlocked = Array.isArray(profile.unlocked) ? profile.unlocked : ["vesper-01"];
   profile.banked = Array.isArray(profile.banked) ? profile.banked : [];
   profile.bestWorlds ||= {}; profile.runWorlds ||= {};
@@ -121,14 +122,14 @@
  varying vec3 world; varying vec3 norm;
  void main(){ world=(modelMatrix*vec4(position,1.)).xyz;norm=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(world,1.); }`,
     fragmentShader: `
- uniform vec3 tint; uniform float stoneMode; uniform float activeMode; uniform vec2 pool; uniform float power; uniform float clock; uniform float litRadius; varying vec3 world; varying vec3 norm;
+ uniform vec3 tint; uniform float stoneMode; uniform float activeMode; uniform vec2 pool; uniform float power; uniform float clock; uniform float litRadius; uniform float crumbleAlpha; varying vec3 world; varying vec3 norm;
  void main(){float d=distance(world.xy,pool);float lit=(1.-smoothstep(litRadius-.35,litRadius+.05,d))*power;
  if(stoneMode>0. && abs(stoneMode-activeMode)>.1) lit=0.;
  float facet=.38+.45*max(0.,dot(normalize(norm),normalize(vec3(-.4,1.,.8))));
  vec3 ghost=vec3(.12,.16,.29)*facet;vec3 stone=mix(vec3(.31,.30,.38),vec3(1.,.72,.20),max(0.,norm.y))*facet;
  if(activeMode>1. || stoneMode>0.) stone=mix(vec3(.20,.24,.34),tint,max(0.,norm.y))*facet;
  vec3 litStone=stone*(1.+lit*.72)+tint*lit*.32;
- gl_FragColor=vec4(mix(ghost,litStone,lit),mix(.32,1.,lit));
+ gl_FragColor=vec4(mix(ghost,litStone,lit),mix(.32,1.,lit)*crumbleAlpha);
  #include <colorspace_fragment>
  }`,
   });
@@ -137,7 +138,7 @@
     scene.add(group);
     const mode = colors.indexOf(p.color) + 1;
     const stone = rockMaterial.clone();
-    stone.uniforms = { ...uniforms, stoneMode: { value: mode } };
+    stone.uniforms = { ...uniforms, stoneMode: { value: mode }, crumbleAlpha: { value: 1 } };
     box(p.width, 0.3, p.depth, stone, p.x, p.y - 0.15, 0, group);
     const rock = mesh(
       new T.CylinderGeometry(1, 0.35, 1.65, 5, 1),
@@ -200,7 +201,7 @@
         mark.rotation.z = angle; mark.visible = false; cracks.push(mark);
       }
     }
-    return { ...p, group, edge, cracks, crumbleTime: 0, crumbleActivated: false, crumbled: false };
+    return { ...p, group, edge, cracks, stone, crumbleTime: 0, crumbleActivated: false, crumbled: false };
   });
   // A radial, warm pool in the actual XY collision plane. No textures.
   const haloMat = new T.ShaderMaterial({
@@ -647,7 +648,10 @@
     const w = innerWidth,
       h = innerHeight;
     renderer.setSize(w, h);
-    const halfH = Math.max(6.8, Math.min(10.5, (14 * h) / w));
+    // SOLENNE keeps the destination in view from the first landing to the last.
+    const halfH = level.world === "SOLENNE"
+      ? Math.max(6.8, (level.goal.x-level.spawn.x+8)*h/(2*w))
+      : Math.max(6.8, Math.min(10.5, (14 * h) / w));
     camera.left = (-halfH * w) / h;
     camera.right = (halfH * w) / h;
     camera.top = halfH;
@@ -670,12 +674,13 @@
     );
     uniforms.power.value = fuel > 0 ? 1 : 0;
   }
-  const upgradeCosts = [6, 12, 20];
+  // Three tiers include the starting lantern; two purchases reach the final tier.
+  const upgradeCosts = [6, 12];
   const runUpgrades = Object.assign({ capacity: 0, radius: 0, magnet: 0 }, profile.upgrades);
   const upgradeEffects = () => ({
     capacity: 100 + 25 * runUpgrades.capacity,
     radius: 3.8 + 0.4 * runUpgrades.radius,
-    magnet: [0.85, 1.36, 1.87, 2.55][runUpgrades.magnet],
+    magnet: [0.85, 1.36, 1.87][runUpgrades.magnet],
   });
   function isLit(x, y) {
     return fuel > 0 && Math.hypot(x - uniforms.pool.value.x, y - uniforms.pool.value.y) < upgradeEffects().radius;
@@ -708,6 +713,7 @@
     });
     platforms.forEach((p) => {
       p.crumbleTime = 0; p.crumbleActivated = false; p.crumbled = false; p.group.visible = true;
+      p.stone.uniforms.crumbleAlpha.value = 1;
       p.cracks.forEach((c)=>c.visible=false);
       p.group.children.forEach((child) => { if (child.material) child.material.opacity = 1; });
     });
@@ -715,7 +721,7 @@
       f.taken = false;
       f.group.visible = true;
     });
-    cameraX = 5;
+    cameraX = level.world === "SOLENNE" ? (level.spawn.x+level.goal.x)/2 : 5;
     cameraY = 2.1;
     mouse.active = false;
     keys.clear();
@@ -790,11 +796,11 @@
     setState("title");
     const effects=upgradeEffects();
     const names={capacity:"Lantern capacity",radius:"Lit radius",magnet:"Firefly magnet"};
-    const values={capacity:["100","125","150","175"],radius:["3.8","4.2","4.6","5.0"],magnet:["0.85","1.36","1.87","2.55"]};
+    const values={capacity:["100","125","150"],radius:["3.8","4.2","4.6"],magnet:["0.85","1.36","1.87"]};
     const cards=Object.keys(names).map((key)=>{
-      const tier=runUpgrades[key],cost=upgradeCosts[tier],max=tier>=3;
+      const tier=runUpgrades[key],cost=upgradeCosts[tier],max=tier>=2;
       const effect=key==="capacity"?values.capacity[tier+1]+" LIGHT":key==="radius"?values.radius[tier+1]+" units":values.magnet[tier+1]+" units";
-      return '<article class="upgrade-card"><h3>'+names[key]+' · TIER '+tier+'/3</h3><p>Current: '+(key==="capacity"?effects.capacity+" LIGHT":key==="radius"?effects.radius+" units":effects.magnet+" units")+'</p><p>Next: '+(max?"MAX":effect)+'</p><button class="upgrade-buy" data-upgrade="'+key+'" '+(max||profile.bank<cost?"disabled":"")+'>Buy · '+(max?"MAX":cost+" fireflies")+'</button></article>';
+      return '<article class="upgrade-card"><h3>'+names[key]+' · TIER '+(tier+1)+'/3</h3><p>Current: '+(key==="capacity"?effects.capacity+" LIGHT":key==="radius"?effects.radius+" units":effects.magnet+" units")+'</p><p>Next: '+(max?"MAX":effect)+'</p><button class="upgrade-buy" data-upgrade="'+key+'" '+(max||profile.bank<cost?"disabled":"")+'>Buy · '+(max?"MAX":cost+" fireflies")+'</button></article>';
     }).join("");
     const nextWorld=worldNumber<2?campaign[worldNumber+1][0]:null;
     const story=worldNumber===0?"Beyond the drowned shore, the stones begin answering colours.":worldNumber===1?"The coloured tides converge. The lighthouse is almost within reach.":"The final lamp burns steady; the keeper has found the way home.";
@@ -802,7 +808,7 @@
       '<p class="bank">FIREFLY BANK · <b id="shop-bank">'+profile.bank+'</b></p><div class="upgrade-shop">'+cards+'</div><button class="primary" id="next-world">'+(nextWorld?"Set out for "+(worldNumber===0?"EMBER":"SOLENNE"):"Return to the lighthouse")+' →</button><button class="secondary" data-leaderboard>View local bests</button>');
     $("results").querySelectorAll("[data-upgrade]").forEach((b)=>b.onclick=()=>{
       const key=b.dataset.upgrade,tier=runUpgrades[key],cost=upgradeCosts[tier];
-      if(tier<3&&profile.bank>=cost){profile.bank-=cost;runUpgrades[key]++;profile.upgrades[key]=runUpgrades[key];saveProfile();showShop();}
+      if(tier<2&&profile.bank>=cost){profile.bank-=cost;runUpgrades[key]++;profile.upgrades[key]=runUpgrades[key];saveProfile();showShop();}
     });
     $("results").querySelector("#next-world").onclick=()=>nextWorld?navigateTo(nextWorld,true,true):returnToTitle();
     $("results").querySelector("[data-leaderboard]").onclick=showLeaderboard;
@@ -1128,6 +1134,7 @@
     platforms.forEach((p) => {
       if (!p.crumble) return;
       const fading = p.crumbleTime >= 1.5;
+      p.stone.uniforms.crumbleAlpha.value = fading ? Math.max(.22,1-(p.crumbleTime-1.5)*1.25) : 1;
       p.cracks.forEach((c,i) => { c.visible = fading; c.material.opacity = Math.min(.95,.25+(p.crumbleTime-1.5)*1.35+i*.12); });
       if (fading && !p.crumbled) p.group.children.forEach((child) => {
         if (child.material) child.material.opacity = Math.max(.22,1-(p.crumbleTime-1.5)*1.25);
@@ -1149,6 +1156,7 @@
     const resultScreen = ["dead", "gameover", "complete"].includes(state);
     const tx = title ? 34 : resultScreen
       ? displayX - 8
+      : level.world === "SOLENNE" ? (level.spawn.x+level.goal.x)/2
       : Math.max(3.5, Math.min(40, player.x + 4)),
       ty = title ? 2 : Math.max(1.5, displayY * 0.35 + 1.8);
     cameraX += (tx - cameraX) * (1 - Math.exp(-dt * 4));
@@ -1247,7 +1255,7 @@
     scene.fog.density = solenne ? .021 : .015;
     renderer.setClearColor(solenne ? 0x070b20 : 0x111a3d);
     if (!solenne) renderer.setClearColor(new T.Color(0x111a3d).lerp(new T.Color(0xb2a7ca), dawn * 0.85));
-    $("fuel-bar").style.width = fuel + "%";
+    $("fuel-bar").style.width = (100 * fuel / upgradeEffects().capacity) + "%";
     $("fuel-number").textContent = Math.ceil(fuel);
     $("fuel-number").dataset.capacity = String(upgradeEffects().capacity);
     $("fuel-label").textContent = "✦ LIGHT / " + upgradeEffects().capacity;
@@ -1298,7 +1306,7 @@
       profile:JSON.parse(JSON.stringify(profile)),
       hazards:{wisps:wisps.map(w=>({x:w.group.position.x,y:w.group.position.y,invulnerable:hazardInvuln})),
         winds:winds.map(w=>({x1:w.x1,x2:w.x2,y1:w.y1,y2:w.y2,direction:w.direction,strength:w.strength})),
-        crumble:platforms.map((p,i)=>({index:i,time:p.crumbleTime,crumbled:p.crumbled}))},
+        crumble:platforms.map((p,i)=>({index:i,time:p.crumbleTime,crumbled:p.crumbled,alpha:p.stone.uniforms.crumbleAlpha.value}))},
       lanternColor,
       switchCooldown,
       solid: platforms.map((p) => isLit(p.x, p.y) && matches(p.color) && !p.crumbled),

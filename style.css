@@ -500,3 +500,32 @@ h1 span {
   background: linear-gradient(90deg, #101938f4 0%, #101938e9 68%, #101938a8 100%);
 }
 #results:has(.level-world) .level-choice { background-color: #111a34f5; }
+@media (max-width: 700px) {
+  #screen:has(.level-world) h1 { font-size: 30px; margin: 6px 0; }
+  #screen:has(.level-world) #screen-description { display: none; }
+  #results:has(.level-world) .level-world { margin: 4px 0 7px; }
+  #results:has(.level-world) .level-choice { min-height: 35px; padding: 3px 4px; font-size: 8px; }
+  #screen:has(.level-world) .screen-bottom { position: static; margin-top: 18px; flex-shrink: 0; }
+}
+@media (max-width: 700px) {
+  #screen:has(.upgrade-shop), #screen:has(.leaderboard) {
+    justify-content: flex-start; overflow-y: auto; padding-top: 12px; padding-bottom: 56px;
+  }
+  #screen:has(.upgrade-shop) h1, #screen:has(.leaderboard) h1 { font-size: 29px; margin: 5px 0; }
+  #screen:has(.upgrade-shop) #screen-description, #screen:has(.leaderboard) #screen-description {
+    font-size: 10px; line-height: 1.4; margin: 4px 0;
+  }
+  #results:has(.upgrade-shop), #results:has(.leaderboard) { max-height: none; overflow: visible; max-width: 100%; }
+  #results:has(.upgrade-shop) .upgrade-shop { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  #results:has(.upgrade-shop) .upgrade-card { display: block; padding: 6px; }
+  #results:has(.upgrade-shop) .upgrade-card h3 { font-size: 8px; }
+  #results:has(.upgrade-shop) .upgrade-card p { font-size: 8px; margin: 5px 0; }
+  #results:has(.upgrade-shop) .upgrade-buy { padding: 5px 4px; font-size: 8px; }
+  #results:has(.upgrade-shop) #next-world { min-width: 220px; margin: 6px 0; padding: 10px; }
+  #results:has(.upgrade-shop) [data-leaderboard] { padding: 4px 0; }
+  #results:has(.leaderboard) .leaderboard table { font-size: 9px; }
+  #results:has(.leaderboard) .leaderboard th, #results:has(.leaderboard) .leaderboard td { padding: 6px; }
+  #screen:has(.upgrade-shop) .screen-bottom, #screen:has(.leaderboard) .screen-bottom {
+    position: static; margin-top: 12px; flex-shrink: 0;
+  }
+}

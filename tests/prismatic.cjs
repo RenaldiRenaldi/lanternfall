@@ -25,17 +25,12 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
     const p = await page.evaluate(([x,y]) => Lanternfall.project(x,y),[x,y]);
     await page.mouse.move(p.x,p.y); await step();
   };
-  // Entry is discoverable after VESPER, without altering the title.
-  await page.goto(base);
-  await page.waitForFunction(() => window.Lanternfall);
-  await step(); await page.click('#primary'); await step();
-  await page.keyboard.press('Escape'); await step();
-  assert.equal(await page.locator('#next-level').isVisible(), true);
-  await page.click('#next-level');
+  // VESPER remains first; direct test selection keeps this prismatic fixture isolated.
+  await page.goto(base+'?level=ember01');
   await page.waitForFunction(() => window.Lanternfall?.snapshot().level === 'ember01');
   await step(); await page.click('#primary'); await step();
   assert.equal((await snap()).level, 'ember01');
-  const platforms = await page.evaluate(() => LANTERN_LEVELS[1].platforms);
+  const platforms = await page.evaluate(() => LANTERN_LEVELS.find(l=>l.id==='ember01').platforms);
   assert.equal(platforms.length, 6);
   // Q order, ignored cooldown inputs (including numeric keys), no queue, no fuel cost.
   let initial = await snap();
@@ -155,10 +150,13 @@ const base = process.argv[2] || 'http://127.0.0.1:8000';
   assert.equal(win.state,'complete'); assert.equal(win.collected,4); assert.equal(win.lives,2);
   await page.keyboard.up('KeyD');
   await capture('keeper-beam-ember-finish');
-  // Verify packed ordering and the default level after returning to a fresh URL.
+  // Verify packed membership and the default level after returning to a fresh URL.
   await page.goto(base); await page.waitForFunction(()=>window.Lanternfall); await step();
-  // Read-only level ordering and default-colour checks.
-  assert.deepEqual(await page.evaluate(()=>LANTERN_LEVELS.map(l=>l.id)),['vesper-01','ember01']);
+  // Bundle file order differs from progression; all 24 canonical IDs must exist.
+  const expected=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2).padStart(2,'0')),
+    ...['ember','solenne'].flatMap(w=>Array.from({length:8},(_,i)=>w+String(i+1).padStart(2,'0')))];
+  assert.deepEqual(await page.evaluate(()=>LANTERN_LEVELS.map(l=>l.id).sort()),expected.sort());
+  assert.equal((await snap()).level,'vesper-01');
   assert.ok(await page.evaluate(()=>LANTERN_LEVELS[0].platforms.every(p=>!p.color || p.color==='any')));
   assert.deepEqual(errors,[]); assert.deepEqual(remote,[]);
   fs.writeFileSync('artifacts/keeper-beam-prismatic-qa.json',JSON.stringify({qCycle:true,cooldownIgnored:true,noSwitchCost:true,

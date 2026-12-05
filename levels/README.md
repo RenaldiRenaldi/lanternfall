@@ -59,10 +59,10 @@ and 55 in SOLENNE.
 
 Fireflies collected across completed levels form a run-wide bank. It resets
 when starting a new game. The shop appears at each world's end and offers three
-upgrade lines, three paid tiers per line. The price curve is 6, 12,
-and 20 fireflies for tiers 1–3. Capacity is 100/125/150/175 LIGHT (base plus
-three paid tiers); lit radius is 3.8/4.2/4.6/5.0 units. Magnet pickup radii
-are 0.85 base, then 1.36 (+60%), 1.87 (+120%), and 2.55 (+200%) units. A full world with five pickups per level yields
+upgrade lines, three tiers per line, including the starting tier. Purchases cost 6 then 12
+fireflies to reach tiers 2 and 3. Capacity is 100/125/150 LIGHT; lit radius is
+3.8/4.2/4.6 units. Magnet pickup radii are 0.85/1.36/1.87 units
+(base, +60%, +120%). A full world with five pickups per level yields
 about 40 banked fireflies, enough for two early upgrades or one early tier. The shop shows current tier, next effect, and price before purchase.
 
 Leaderboard score is additive per completed level: 1000 completion points,

@@ -52,6 +52,9 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   };
   await step();
   await capture("keeper-beam-title");
+  await page.click("#select-open");
+  await page.click('[data-level="vesper-01"]');
+  await page.waitForFunction(() => window.Lanternfall);
   await page.click("#primary");
   await step(4);
   assert.equal((await snapshot()).state, "playing");
@@ -126,13 +129,21 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   );
   await page.keyboard.up("KeyD");
   await page.keyboard.up("Space");
-  assert.equal(await page.locator("#next-level").textContent(), "Next: EMBER 01 →");
-  await page.click("#next-level");
-  await page.waitForFunction(() => window.Lanternfall?.snapshot().level === "ember01");
-  await step();
-  await page.click("#primary");
-  await step();
+  assert.equal(await page.locator("#next-level").textContent(), "Next crossing →");
+  await Promise.all([page.waitForURL(u => u.searchParams.get("level") === "vesper02"), page.click("#next-level")]);
+  await page.waitForTimeout(120);
+  assert.equal((await snapshot()).state,"playing");
   assert.equal((await snapshot()).lives, win.lives, "Next preserves the run's lives");
+  await page.keyboard.press("Escape");
+  await page.click("#next-level");
+  assert.equal(await page.locator('[data-level="vesper02"]:not(:disabled)').count(),1);
+  const selection = new URL(url); selection.searchParams.set("level","vesper-01");
+  await page.goto(selection.href);
+  await page.waitForFunction(() => window.Lanternfall);
+  await page.click("#select-open");
+  assert.equal(await page.locator('[data-level="vesper-01"]:not(:disabled)').count(),1);
+  assert.equal(await page.locator('[data-level="ember01"]:disabled').count(),1);
+  await page.click('[data-back]');
   await page.goto(url);
   await page.waitForFunction(() => window.Lanternfall);
   await step();
@@ -188,13 +199,16 @@ const url = process.argv[2] || "http://127.0.0.1:8000";
   await page.keyboard.up("Space");
   // Aim away: previously lit stone must ghost and cease supporting the keeper.
   for (let attempt = 0; attempt < 3; attempt++) {
-    for (let i = 0; i < 90; i++) {
+    await page.keyboard.down("KeyD");
+    for (let i = 0; i < 120; i++) {
       const s = await snapshot();
       if (s.state !== "playing") break;
       await aimAt(s.player.x, s.player.y + 10);
       await step();
     }
+    await page.keyboard.up("KeyD");
     const s = await snapshot();
+    console.log("Death attempt",attempt,{state:s.state,lives:s.lives,player:s.player,fuel:s.fuel});
     assert.equal(s.lives, 2 - attempt);
     assert.equal(s.state, attempt === 2 ? "gameover" : "dead");
     if (attempt < 2) {
