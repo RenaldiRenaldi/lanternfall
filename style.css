@@ -382,3 +382,121 @@ h1 span {
 #lantern-color::after { content: "  Q / 1 2 3"; font-size: 8px; color: #97a4bc; }
 
 #next-level { display: inline-block; margin-left: 20px; color: #85d9ce; }
+
+.title-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 2px 0 10px;
+}
+.title-tools .secondary {
+  margin: 0;
+  text-align: left;
+  color: #b8c7df;
+  border-bottom: 1px solid #50607c;
+}
+#mute-button {
+  position: absolute;
+  z-index: 5;
+  right: 34px;
+  top: 92px;
+  background: #19223a99;
+  color: #d7dfed;
+  border: 1px solid #53617c;
+  padding: 7px 12px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+#results:has(.level-world),
+#results:has(.leaderboard),
+#results:has(.upgrade-shop) {
+  max-width: 680px;
+  max-height: 48vh;
+  overflow: auto;
+  padding-right: 10px;
+}
+.level-world { margin: 12px 0 17px; }
+.level-world h3 {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+.level-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.level-choice {
+  position: relative;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 6px 8px;
+  text-align: left;
+  color: #e5edf4;
+  background: #182344d9;
+  border: 1px solid #53617c;
+  font-size: 9px;
+}
+.level-choice b { color: var(--teal); font-size: 11px; }
+.level-choice.locked { opacity: .48; cursor: not-allowed; }
+.level-choice i { position: absolute; right: 5px; top: 6px; color: #a6abc0; font-size: 7px; }
+.level-choice:not(:disabled):hover { border-color: var(--gold); background: #253052; }
+.leaderboard table { border-collapse: collapse; width: min(600px,90vw); font-size: 11px; }
+.leaderboard th, .leaderboard td { padding: 10px 12px; border-bottom: 1px solid #3e4d6a; text-align: right; }
+.leaderboard th:first-child { text-align: left; color: #cbd5e7; }
+.leaderboard tfoot { color: var(--gold); }
+.upgrade-shop { display: grid; grid-template-columns: repeat(3,minmax(130px,1fr)); gap: 10px; }
+.upgrade-card { padding: 12px; background: #121b37dd; border: 1px solid #4b5975; }
+.upgrade-card h3 { color: var(--teal); font-size: 10px; line-height: 1.4; }
+.upgrade-card p { color: #c5cee0; font-size: 10px; }
+.upgrade-buy {
+  border: 1px solid #8c9ab1; background: #1a2946; color: #f1ecd9;
+  padding: 8px 10px; font-size: 10px;
+}
+.upgrade-buy:disabled { opacity: .42; cursor: not-allowed; }
+.bank, .score-earned { color: var(--gold); font-size: 10px; letter-spacing: 2px; }
+@media (max-width: 700px) {
+  #mute-button { right: 14px; top: 80px; }
+  .title-tools { gap: 7px 14px; }
+  #results:has(.level-world), #results:has(.leaderboard), #results:has(.upgrade-shop) {
+    max-width: 88vw; max-height: 42vh;
+  }
+  .level-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .upgrade-shop { grid-template-columns: 1fr; }
+  .upgrade-card { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; }
+  .upgrade-card h3 { grid-column: 1 / -1; }
+}
+
+/* Keep the campaign map readable as one screen on desktop; let small screens scroll. */
+#screen:has(.level-world) {
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding-top: 30px;
+  padding-bottom: 64px;
+}
+#screen:has(.level-world) h1 {
+  font-size: clamp(40px, 5.4vw, 68px);
+  margin: 12px 0;
+}
+#screen:has(.level-world) #screen-description { margin: 8px 0; }
+#results:has(.level-world) { max-height: none; overflow: visible; }
+#results:has(.level-world) .level-world { margin: 8px 0 10px; }
+#results:has(.level-world) .level-grid { grid-template-columns: repeat(8,minmax(0,1fr)); }
+@media (max-width: 700px) {
+  #screen:has(.level-world) { padding-top: 16px; }
+  #screen:has(.level-world) h1 { font-size: 38px; margin: 8px 0; }
+  #results:has(.level-world) .level-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #results:has(.level-world) .level-world { margin: 6px 0 10px; }
+}
+#screen:has(.level-world) .screen-copy { max-width: 790px; }
+#results:has(.level-world) { max-width: 770px; }
+@media (max-width: 700px) {
+  #screen:has(.level-world) .screen-copy { max-width: 100%; }
+  #results:has(.level-world) .level-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+  #results:has(.level-world) .level-choice { min-height: 42px; padding: 4px; font-size: 8px; }
+  #mute-button { top: 14px; }
+}
+#screen:has(.level-world) {
+  background: linear-gradient(90deg, #101938f4 0%, #101938e9 68%, #101938a8 100%);
+}
+#results:has(.level-world) .level-choice { background-color: #111a34f5; }

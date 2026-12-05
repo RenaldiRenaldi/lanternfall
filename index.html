@@ -22,7 +22,7 @@
       </div>
       <div class="fuel-block">
         <div class="fuel-label">
-          <span>✦ LIGHT</span><b id="fuel-number">100</b>
+          <span id="fuel-label">✦ LIGHT / 100</span><b id="fuel-number">100</b>
         </div>
         <div class="fuel-track"><div id="fuel-bar"></div></div>
         <span id="lantern-color" data-color="gold">GOLD</span>
@@ -56,6 +56,11 @@
           Enter the night <span>→</span>
         </button>
         <button class="secondary" id="secondary" hidden>Return to title</button>
+        <div id="title-tools" class="title-tools">
+          <button class="secondary" id="select-open">World / level select</button>
+          <button class="secondary" id="leaderboard-open">Local leaderboard</button>
+          <button class="secondary" id="auto-advance">Auto advance: OFF</button>
+        </div>
         <div id="instructions">
           <div><b>A / D</b><span>MOVE</span></div>
           <div><b>SPACE</b><span>JUMP</span></div>
@@ -71,6 +76,7 @@
         ><span>OPENGAME JAM / 2026</span>
       </div>
     </section>
+    <button id="mute-button" aria-label="Toggle sound">Sound: on</button>
     <div id="error" hidden></div>
     <script src="vendor/three.min.js"></script>
     <script src="levels/bundle.js"></script>

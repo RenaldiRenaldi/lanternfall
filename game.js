@@ -3,8 +3,52 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const requested = new URLSearchParams(location.search).get("level");
-  const level = window.LANTERN_LEVELS.find((l) => l.id === requested) || window.LANTERN_LEVELS[0];
-  const prismatic = level.world === "EMBER";
+  const requestedId=requested==="vesper01"?"vesper-01":requested;
+  const level = window.LANTERN_LEVELS.find((l) => l.id === requestedId) || window.LANTERN_LEVELS[0];
+  const prismatic = level.world !== "VESPER";
+  const campaign = [
+    ["vesper-01", ...Array.from({length:7},(_,i)=>"vesper"+String(i+2).padStart(2,"0"))],
+    Array.from({length:8},(_,i)=>"ember"+String(i+1).padStart(2,"0")),
+    Array.from({length:8},(_,i)=>"solenne"+String(i+1).padStart(2,"0")),
+  ];
+  const campaignIds = campaign.flat();
+  const campaignIndex = campaignIds.indexOf(level.id);
+  const worldNumber = campaign.findIndex((list)=>list.includes(level.id));
+  const memoryStore = {};
+  const blankProfile = () => ({
+    unlocked:["vesper-01"], bank:0, banked:[], upgrades:{capacity:0,radius:0,magnet:0},
+    autoAdvance:false, muted:false, bestWorlds:{}, bestTotal:{bestTime:null,bestScore:0},
+    runWorlds:{}, runTime:0, runScore:0,
+  });
+  function availableStores() {
+    const stores=[];
+    try{stores.push(window.localStorage)}catch{}
+    try{stores.push(window.sessionStorage)}catch{}
+    return stores;
+  }
+  function readStored(key, fallback) {
+    for (const store of availableStores()) {
+      try { const value=store.getItem(key); if(value!==null) return JSON.parse(value); } catch {}
+    }
+    return memoryStore[key] === undefined ? fallback : memoryStore[key];
+  }
+  function writeStored(key, value) {
+    memoryStore[key]=value;
+    for (const store of availableStores()) {
+      try { store.setItem(key,JSON.stringify(value)); return true; } catch {}
+    }
+    return false;
+  }
+  const profile = Object.assign(blankProfile(), readStored("lanternfall-profile",{}));
+  profile.upgrades = Object.assign({capacity:0,radius:0,magnet:0},profile.upgrades||{});
+  profile.unlocked = Array.isArray(profile.unlocked) ? profile.unlocked : ["vesper-01"];
+  profile.banked = Array.isArray(profile.banked) ? profile.banked : [];
+  profile.bestWorlds ||= {}; profile.runWorlds ||= {};
+  const isUnlocked = (id) => profile.unlocked.includes(id);
+  function saveProfile(){ writeStored("lanternfall-profile",profile); }
+  function sessionGet(key) { try{return sessionStorage.getItem(key)}catch{return memoryStore[key]??null} }
+  function sessionSet(key,value) { try{sessionStorage.setItem(key,String(value))}catch{memoryStore[key]=String(value)} }
+  function sessionRemove(key) { try{sessionStorage.removeItem(key)}catch{} delete memoryStore[key]; }
   const colors = ["gold", "teal", "rose"];
   // Bright hues stay legible as the primary visual signal at small sizes.
   const palette = { gold: 0xffc928, teal: 0x00edc2, rose: 0xff4387 };
@@ -68,6 +112,7 @@
     tint: { value: new T.Color(0xffd166) },
     stoneMode: { value: 0 },
     activeMode: { value: 1 },
+    litRadius: { value: 3.8 },
   };
   const rockMaterial = new T.ShaderMaterial({
     transparent: true,
@@ -76,8 +121,8 @@
  varying vec3 world; varying vec3 norm;
  void main(){ world=(modelMatrix*vec4(position,1.)).xyz;norm=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(world,1.); }`,
     fragmentShader: `
- uniform vec3 tint; uniform float stoneMode; uniform float activeMode; uniform vec2 pool; uniform float power; uniform float clock; varying vec3 world; varying vec3 norm;
- void main(){float d=distance(world.xy,pool);float lit=(1.-smoothstep(3.3,3.7,d))*power;
+ uniform vec3 tint; uniform float stoneMode; uniform float activeMode; uniform vec2 pool; uniform float power; uniform float clock; uniform float litRadius; varying vec3 world; varying vec3 norm;
+ void main(){float d=distance(world.xy,pool);float lit=(1.-smoothstep(litRadius-.35,litRadius+.05,d))*power;
  if(stoneMode>0. && abs(stoneMode-activeMode)>.1) lit=0.;
  float facet=.38+.45*max(0.,dot(normalize(norm),normalize(vec3(-.4,1.,.8))));
  vec3 ghost=vec3(.12,.16,.29)*facet;vec3 stone=mix(vec3(.31,.30,.38),vec3(1.,.72,.20),max(0.,norm.y))*facet;
@@ -130,9 +175,9 @@
           center: { value: new T.Vector2(p.x, p.y) }, width: { value: p.width } },
         vertexShader: `varying vec2 uvv;void main(){uvv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
         fragmentShader: `varying vec2 uvv;uniform vec3 hue;uniform float mode;uniform float activeMode;
-          uniform float width;uniform vec2 center;uniform vec2 pool;uniform float power;
+          uniform float width;uniform vec2 center;uniform vec2 pool;uniform float power;uniform float litRadius;
           void main(){vec2 w=center+vec2((uvv.x-.5)*width,(uvv.y-1.)*.52);
-          float lit=(1.-smoothstep(3.3,3.7,distance(w,pool)))*power*step(abs(mode-activeMode),.1);
+          float lit=(1.-smoothstep(litRadius-.35,litRadius+.05,distance(w,pool)))*power*step(abs(mode-activeMode),.1);
           float phase=mod(uvv.x*width,.44);
           float pattern=mode<1.5?1.:mode<2.5?1.-step(.10,phase):1.-step(.29,phase);
           float rim=step(.89,uvv.y)*pattern;
@@ -148,7 +193,14 @@
       });
       mesh(new T.PlaneGeometry(p.width, .52), face, p.x, p.y-.16, p.depth/2+.025, group);
     }
-    return { ...p, group, edge };
+    const cracks = [];
+    if (p.crumble) {
+      for (const [ox, oy, angle] of [[-.28, .02, .75], [.08, -.02, -1.1], [.36, .01, .55]]) {
+        const mark = box(.34, .035, .035, material(0x171423, { emissive: 0x46334c, emissiveIntensity: .45, transparent:true }), p.x + ox, p.y + oy, p.depth / 2 + .045, group);
+        mark.rotation.z = angle; mark.visible = false; cracks.push(mark);
+      }
+    }
+    return { ...p, group, edge, cracks, crumbleTime: 0, crumbleActivated: false, crumbled: false };
   });
   // A radial, warm pool in the actual XY collision plane. No textures.
   const haloMat = new T.ShaderMaterial({
@@ -470,64 +522,105 @@
     sprite.position.set(sign.x, sign.y, 0); sprite.scale.set(7.5, .73, 1);
     scene.add(sprite); return { sprite, x: sign.x };
   });
+  // Exactly three authored hazard families: drifting gloom wisps, airborne wind,
+  // and per-platform crumbling stone (the sea remains the universal floor).
+  const wisps = (level.hazards || []).filter((h) => h.type === "wisp").map((h) => {
+    const group = new T.Group(); scene.add(group);
+    const body = mesh(new T.IcosahedronGeometry(.48, 1),
+      new T.MeshStandardMaterial({ color: 0x121225, emissive: 0x211a35, roughness: .72, flatShading: true }), 0, 0, 0, group);
+    const ring = mesh(new T.TorusGeometry(.56, .035, 5, 18),
+      new T.MeshBasicMaterial({ color: 0x8c78aa, transparent: true, opacity: .72 }), 0, 0, .03, group);
+    const beads = [];
+    for (let i=0;i<6;i++) {
+      const a=i*Math.PI/3;
+      beads.push(mesh(new T.IcosahedronGeometry(.055,0),
+        new T.MeshBasicMaterial({color:0xc1a8dc}),Math.cos(a)*.57,Math.sin(a)*.57,.05,group));
+    }
+    group.position.set(h.x,h.y,-.2);
+    return {...h,group,body,ring,beads};
+  });
+  const winds = (level.hazards || []).filter((h) => h.type === "wind").map((h) => {
+    const group = new T.Group(); scene.add(group);
+    const width = h.x2-h.x1, height = h.y2-h.y1;
+    const band = mesh(new T.PlaneGeometry(width,height),
+      new T.MeshBasicMaterial({color:0x9dc6d8,transparent:true,opacity:.055,depthWrite:false,side:T.DoubleSide}),
+      (h.x1+h.x2)/2,(h.y1+h.y2)/2,-.45,group);
+    const streaks=[];
+    for(let i=0;i<16;i++) {
+      const y=h.y1+(height*(i+.5)/16), x=h.x1+((i*7)%13)/13*width;
+      const streak=box(.55,.025,.025,new T.MeshBasicMaterial({color:0xa7d9e8,transparent:true,opacity:.32}),x,y,-.38,group);
+      streaks.push({mesh:streak,x,y,phase:i*.67});
+    }
+    return {...h,group,band,streaks};
+  });
   const nextButton = document.createElement("button");
   nextButton.id = "next-level"; nextButton.className = "secondary"; nextButton.hidden = true;
-  nextButton.textContent = "Next: EMBER 01 →";
+  nextButton.textContent = "Next crossing →";
   $("primary").after(nextButton);
   nextButton.onclick = () => {
-    if (state === "complete") sessionStorage.setItem("lanternfall-next-lives", String(lives));
-    const url = new URL(location.href); url.searchParams.set("level", "ember01"); location.href = url.href;
+    if (state === "paused") { showLevelSelect(); return; }
+    if (state !== "complete") return;
+    if ((campaignIndex + 1) % 8 === 0) { showShop(); return; }
+    navigateTo(campaignIds[campaignIndex + 1], true, true);
   };
-  if (prismatic) {
-    document.querySelector(".location .eyebrow").textContent = "WORLD 02 / THE PRISMATIC CROSSING";
-    document.querySelector(".location strong").innerHTML = "EMBER <small>01</small>";
-  }
-  let audio = null,
-    hum = null;
+  const worldNames = ["VESPER / THE DROWNED SHORE","EMBER / THE PRISMATIC CROSSING","SOLENNE / THE LAST NIGHT"];
+  const levelNumber = String((campaignIndex % 8) + 1).padStart(2,"0");
+  document.querySelector(".location .eyebrow").textContent = "WORLD 0" + (worldNumber+1) + " / " + worldNames[worldNumber].split(" / ")[1];
+  document.querySelector(".location strong").innerHTML = level.world + " <small>" + levelNumber + "</small>";
+  let audio = null, hum = null, ambientGain = null, ambientNoiseGain = null, muted = !!profile.muted;
   function startAudio() {
     if (!audio) {
-      audio = new (window.AudioContext || window.webkitAudioContext)();
-      const o = audio.createOscillator(),
-        g = audio.createGain();
-      o.type = "sine";
-      o.frequency.value = 73.42;
-      g.gain.value = 0.012;
-      o.connect(g).connect(audio.destination);
-      o.start();
-      hum = g;
+      try {
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        const o=audio.createOscillator(),g=audio.createGain();
+        o.type="sine";o.frequency.value=73.42;g.gain.value=muted?0:.006;o.connect(g).connect(audio.destination);o.start();hum=g;
+        const filter=audio.createBiquadFilter();filter.type="lowpass";filter.frequency.value=380;
+        const wind=audio.createOscillator(),windGain=audio.createGain();
+        wind.type="triangle";wind.frequency.value=47;windGain.gain.value=muted?0:.003;
+        wind.connect(filter).connect(windGain).connect(audio.destination);wind.start();
+        const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),data=buffer.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+        const noise=audio.createBufferSource(),noiseFilter=audio.createBiquadFilter(),noiseGain=audio.createGain();
+        noise.buffer=buffer;noise.loop=true;noiseFilter.type="bandpass";noiseFilter.frequency.value=260;noiseFilter.Q.value=.45;
+        noiseGain.gain.value=muted?0:.006;noise.connect(noiseFilter).connect(noiseGain).connect(audio.destination);noise.start();
+        ambientGain=windGain;ambientNoiseGain=noiseGain;
+      } catch { return; }
     }
     audio.resume();
   }
   function sound(type) {
-    if (!audio) return;
-    const notes = {
-      jump: [260, 390],
-      land: [150, 220],
-      pickup: [659, 988, 1318],
-      fall: [180, 110, 65],
-      win: [392, 494, 587, 784, 988],
+    if (!audio || muted) return;
+    const notes={
+      jump:[260,390],land:[150,220],pickup:[659,988,1318],
+      "colour-switch":[440,660],"hazard-hit":[190,135,85],
+      death:[180,110,65],win:[392,494,587,784,988],
     }[type];
-    notes.forEach((n, i) => {
-      const o = audio.createOscillator(),
-        g = audio.createGain(),
-        t = audio.currentTime + i * 0.075;
-      o.type = type === "jump" ? "triangle" : "sine";
-      o.frequency.setValueAtTime(n, t);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.055, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
-      o.connect(g).connect(audio.destination);
-      o.start(t);
-      o.stop(t + 0.25);
+    if(!notes)return;
+    notes.forEach((n,i)=>{
+      const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*(type==="win"?.11:.075);
+      o.type=type==="jump"||type==="colour-switch"?"triangle":"sine";
+      o.frequency.setValueAtTime(n,t);
+      if(type==="hazard-hit")o.frequency.exponentialRampToValueAtTime(Math.max(40,n*.62),t+.18);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(type==="win"?.06:.05,t+.012);
+      g.gain.exponentialRampToValueAtTime(.001,t+.24);
+      o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.26);
     });
   }
+  function setMuted(value) {
+    muted=!!value;profile.muted=muted;saveProfile();
+    const gain=muted?0:1;
+    if(audio)[hum,ambientGain,ambientNoiseGain].forEach((g,i)=>g?.gain.setTargetAtTime(gain*[.006,.003,.006][i],audio.currentTime,.08));
+    document.querySelectorAll("#mute-button").forEach((b)=>b.textContent=muted?"Sound: off":"Sound: on");
+  }
+  addEventListener("pointerdown",()=>startAudio(),{once:true});
   let state = "title",
     lives = 3,
     fuel = 100,
     elapsed = 0,
     collected = 0,
     deaths = 0,
-    toastTime = 0;
+    toastTime = 0,
+    hazardInvuln = 0;
   const player = {
     x: 0,
     y: 0,
@@ -577,11 +670,15 @@
     );
     uniforms.power.value = fuel > 0 ? 1 : 0;
   }
+  const upgradeCosts = [6, 12, 20];
+  const runUpgrades = Object.assign({ capacity: 0, radius: 0, magnet: 0 }, profile.upgrades);
+  const upgradeEffects = () => ({
+    capacity: 100 + 25 * runUpgrades.capacity,
+    radius: 3.8 + 0.4 * runUpgrades.radius,
+    magnet: [0.85, 1.36, 1.87, 2.55][runUpgrades.magnet],
+  });
   function isLit(x, y) {
-    return (
-      fuel > 0 &&
-      Math.hypot(x - uniforms.pool.value.x, y - uniforms.pool.value.y) < 3.65
-    );
+    return fuel > 0 && Math.hypot(x - uniforms.pool.value.x, y - uniforms.pool.value.y) < upgradeEffects().radius;
   }
   function notify(text, duration = 3) {
     $("toast").textContent = text;
@@ -595,7 +692,8 @@
     }
     lanternColor = "gold";
     switchCooldown = 0;
-    fuel = level.fuel.capacity;
+    hazardInvuln = 0;
+    fuel = upgradeEffects().capacity;
     elapsed = 0;
     collected = 0;
     Object.assign(player, {
@@ -607,6 +705,11 @@
       coyote: 0.14,
       buffer: 0,
       facing: 1,
+    });
+    platforms.forEach((p) => {
+      p.crumbleTime = 0; p.crumbleActivated = false; p.crumbled = false; p.group.visible = true;
+      p.cracks.forEach((c)=>c.visible=false);
+      p.group.children.forEach((child) => { if (child.material) child.material.opacity = 1; });
     });
     fireflies.forEach((f) => {
       f.taken = false;
@@ -621,8 +724,96 @@
   function formatTime(t) {
     return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   }
+  function scoreForLevel() {
+    const target=level.charts.timeTarget;
+    const timePoints=Math.round(500*Math.max(0,Math.min(1,2-elapsed/target)));
+    return 1000+timePoints+collected*100;
+  }
+  function recordCompletion() {
+    const previous=profile.bestWorlds[level.world]||{bestTime:null,bestScore:0};
+    const run=profile.runWorlds[level.world]||{time:0,score:0};
+    run.time+=elapsed;run.score+=scoreForLevel();profile.runWorlds[level.world]=run;
+    if((campaignIndex+1)%8===0)profile.bestWorlds[level.world]={
+      bestTime:previous.bestTime==null?run.time:Math.min(previous.bestTime,run.time),
+      bestScore:Math.max(previous.bestScore,run.score)};
+    profile.runTime+=elapsed;profile.runScore+=scoreForLevel();
+    if(campaignIndex===campaignIds.length-1){
+      const total=profile.bestTotal||{bestTime:null,bestScore:0};
+      profile.bestTotal={bestTime:total.bestTime==null?profile.runTime:Math.min(total.bestTime,profile.runTime),
+        bestScore:Math.max(total.bestScore,profile.runScore)};
+    }
+    const next=campaignIds[campaignIndex+1];
+    if(next&&!profile.unlocked.includes(next))profile.unlocked.push(next);
+    saveProfile();
+  }
+  function navigateTo(id,carryLives=false,continueRun=false) {
+    if(carryLives)sessionSet("lanternfall-next-lives",lives);
+    if(continueRun){sessionSet("lanternfall-continue-run","1");sessionSet("lanternfall-autostart","1");}
+    const url=new URL(location.href);url.searchParams.set("level",id);location.href=url.href;
+  }
+  function showTitleTools(visible) {
+    const tools=$("title-tools");if(tools)tools.hidden=!visible;
+    nextButton.hidden=visible||!["paused","complete"].includes(state);
+  }
+  function showMenu(title,kicker,description,html) {
+    $("screen-kicker").textContent=kicker;$("screen-title").innerHTML=title;
+    $("screen-rule").textContent="";$("screen-description").innerHTML=description;
+    $("primary").hidden=true;$("secondary").hidden=true;
+    $("instructions").hidden=true;$("screen-note").hidden=true;
+    $("results").hidden=false;$("results").innerHTML=html;
+    document.querySelector(".intro-line").hidden=true;showTitleTools(false);
+  }
+  function returnToTitle(){setState("title");showTitleTools(true);}
+  function showLevelSelect() {
+    setState("title");
+    const worlds=[["VESPER",campaign[0]],["EMBER",campaign[1]],["SOLENNE",campaign[2]]];
+    const groups=worlds.map(([world,ids],wi)=>'<section class="level-world"><h3>0'+(wi+1)+' · '+world+'</h3><div class="level-grid">'+ids.map((id,i)=>{
+      const data=window.LANTERN_LEVELS.find((l)=>l.id===id),unlocked=isUnlocked(id);
+      return '<button class="level-choice '+(unlocked?"":"locked")+'" data-level="'+id+'" '+(unlocked?"":"disabled")+'><b>'+String(i+1).padStart(2,"0")+'</b><span>'+data.name+'</span>'+(unlocked?"":"<i>LOCKED</i>")+'</button>';
+    }).join("")+'</div></section>').join("");
+    showMenu("CHOOSE A<span> CROSSING</span>","WORLD / LEVEL SELECT","The route opens one crossing at a time.",groups+'<button class="secondary" data-back>Back to the night</button>');
+    $("results").querySelectorAll("[data-level]").forEach((b)=>b.onclick=()=>navigateTo(b.dataset.level));
+    $("results").querySelector("[data-back]").onclick=returnToTitle;
+  }
+  function showLeaderboard() {
+    setState("title");
+    const rows=["VESPER","EMBER","SOLENNE"].map((world,i)=>{
+      const r=profile.bestWorlds[world]||{};
+      return '<tr><th>0'+(i+1)+' · '+world+'</th><td>'+(r.bestTime==null?"—":formatTime(r.bestTime))+'</td><td>'+(r.bestScore||0).toLocaleString()+'</td></tr>';
+    }).join("");
+    const total=profile.bestTotal||{};
+    showMenu("NIGHT<span> RECORDS</span>","LOCAL BESTS","Your fastest crossings and highest scores stay on this device.",
+      '<div class="leaderboard"><table><thead><tr><th>WORLD</th><th>BEST TIME</th><th>BEST SCORE</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>TOTAL</th><td>'+(total.bestTime==null?"—":formatTime(total.bestTime))+'</td><td>'+(total.bestScore||0).toLocaleString()+'</td></tr></tfoot></table></div><button class="secondary" data-back>Back</button>');
+    $("results").querySelector("[data-back]").onclick=returnToTitle;
+  }
+  function showShop() {
+    setState("title");
+    const effects=upgradeEffects();
+    const names={capacity:"Lantern capacity",radius:"Lit radius",magnet:"Firefly magnet"};
+    const values={capacity:["100","125","150","175"],radius:["3.8","4.2","4.6","5.0"],magnet:["0.85","1.36","1.87","2.55"]};
+    const cards=Object.keys(names).map((key)=>{
+      const tier=runUpgrades[key],cost=upgradeCosts[tier],max=tier>=3;
+      const effect=key==="capacity"?values.capacity[tier+1]+" LIGHT":key==="radius"?values.radius[tier+1]+" units":values.magnet[tier+1]+" units";
+      return '<article class="upgrade-card"><h3>'+names[key]+' · TIER '+tier+'/3</h3><p>Current: '+(key==="capacity"?effects.capacity+" LIGHT":key==="radius"?effects.radius+" units":effects.magnet+" units")+'</p><p>Next: '+(max?"MAX":effect)+'</p><button class="upgrade-buy" data-upgrade="'+key+'" '+(max||profile.bank<cost?"disabled":"")+'>Buy · '+(max?"MAX":cost+" fireflies")+'</button></article>';
+    }).join("");
+    const nextWorld=worldNumber<2?campaign[worldNumber+1][0]:null;
+    const story=worldNumber===0?"Beyond the drowned shore, the stones begin answering colours.":worldNumber===1?"The coloured tides converge. The lighthouse is almost within reach.":"The final lamp burns steady; the keeper has found the way home.";
+    showMenu("BETWEEN<span> WORLDS</span>","THE LIGHT YOU CARRY","“"+story+"”<br>Each little light found along the way can strengthen the next crossing.",
+      '<p class="bank">FIREFLY BANK · <b id="shop-bank">'+profile.bank+'</b></p><div class="upgrade-shop">'+cards+'</div><button class="primary" id="next-world">'+(nextWorld?"Set out for "+(worldNumber===0?"EMBER":"SOLENNE"):"Return to the lighthouse")+' →</button><button class="secondary" data-leaderboard>View local bests</button>');
+    $("results").querySelectorAll("[data-upgrade]").forEach((b)=>b.onclick=()=>{
+      const key=b.dataset.upgrade,tier=runUpgrades[key],cost=upgradeCosts[tier];
+      if(tier<3&&profile.bank>=cost){profile.bank-=cost;runUpgrades[key]++;profile.upgrades[key]=runUpgrades[key];saveProfile();showShop();}
+    });
+    $("results").querySelector("#next-world").onclick=()=>nextWorld?navigateTo(nextWorld,true,true):returnToTitle();
+    $("results").querySelector("[data-leaderboard]").onclick=showLeaderboard;
+  }
+
+  let autoAdvanceTimer=null;
   function setState(next) {
+    if(autoAdvanceTimer){clearTimeout(autoAdvanceTimer);autoAdvanceTimer=null;}
+    const previousState=state;
     state = next;
+    if(next==="complete"&&previousState!=="complete")recordCompletion();
     if (next === "title") {
       cameraX = 34;
       cameraY = 2;
@@ -640,13 +831,17 @@
     $("play-footer").hidden = !playing;
     $("screen").hidden = playing;
     if (hum)
-      hum.gain.setTargetAtTime(playing ? 0.012 : 0.004, audio.currentTime, 0.2);
-    nextButton.hidden = prismatic || !["paused", "complete"].includes(next);
-    if (playing) return;
+      hum.gain.setTargetAtTime(muted?0:(playing ? 0.012 : 0.004), audio.currentTime, 0.2);
+    nextButton.hidden = !["paused", "complete"].includes(next);
+    if (playing) { showTitleTools(false); return; }
+    showTitleTools(next === "title");
     $("toast").style.opacity = 0;
     toastTime = 0;
     $("results").hidden = true;
+    $("primary").hidden = false;
     $("secondary").hidden = next === "title";
+    $("secondary").textContent = "Return to title";
+    $("primary").textContent = "Continue crossing →";
     $("instructions").hidden = next !== "title";
     $("screen-note").hidden = next !== "title";
     document.querySelector(".intro-line").hidden = next !== "title";
@@ -680,10 +875,10 @@
         "Rekindle lantern",
       ],
       complete: [
-        prismatic ? "WORLD 02 / EMBER" : "WORLD 01 / VESPER",
-        "A LIGHT<span>RETURNS</span>",
-        "THE SHORE REMEMBERS",
-        "The lighthouse is burning again.<br>For tonight, the sea has lost.",
+        "WORLD 0" + (worldNumber+1) + " / " + level.world,
+        (campaignIndex+1)%8===0 ? "A WORLD<span> REMEMBERS</span>" : "A LIGHT<span> RETURNS</span>",
+        (campaignIndex+1)%8===0 ? "WORLD COMPLETE" : "THE SHORE REMEMBERS",
+        (campaignIndex+1)%8===0 ? "The lighthouse opens a new horizon.<br>Your fireflies can strengthen the next crossing." : "The lighthouse is burning again.<br>For tonight, the sea has lost.",
         "Cross again",
       ],
     }[next];
@@ -693,6 +888,10 @@
     $("screen-description").innerHTML = info[3];
     $("primary").innerHTML = info[4] + " <span>→</span>";
     if (next === "complete") {
+      nextButton.textContent=(campaignIndex+1)%8===0?"Open the upgrade shop →":"Next crossing →";
+      $("primary").textContent="Replay this crossing";
+      $("secondary").textContent="World / level select";
+      $("secondary").hidden=false;
       const earned = [
         true,
         collected >= level.charts.fireflyTarget,
@@ -702,6 +901,7 @@
       $("results").innerHTML =
         `<div class="stats"><div>${formatTime(elapsed)}<small>CROSSING TIME</small></div><div>${collected} / ${fireflies.length}<small>FIREFLIES</small></div><div>${earned.filter(Boolean).length} / 3<small>STAR CHARTS</small></div></div><div class="charts">${earned.map((e, i) => `<div class="chart ${e ? "earned" : ""}" title="${level.charts.descriptions[i]}" aria-label="${level.charts.descriptions[i]}: ${e ? "earned" : "not earned"}">✧</div>`).join("")}</div>`;
     }
+    if(next==="complete"&&profile.autoAdvance&&campaignIndex<23)autoAdvanceTimer=setTimeout(()=>nextButton.click(),3200);
   }
   $("primary").onclick = () => {
     startAudio();
@@ -709,19 +909,36 @@
       setState("playing");
       return;
     }
+    const startingTitle=state==="title";
+    const startingNewRun=startingTitle||state==="gameover";
+    const continuingRun=startingTitle&&sessionGet("lanternfall-continue-run")==="1";
+    if(startingNewRun){
+      sessionRemove("lanternfall-continue-run");
+      if(!continuingRun){
+        profile.bank=0;profile.banked=[];profile.upgrades={capacity:0,radius:0,magnet:0};
+        profile.runWorlds={};profile.runTime=0;profile.runScore=0;
+        runUpgrades.capacity=runUpgrades.radius=runUpgrades.magnet=0;saveProfile();
+      }
+    }
     resetLevel(state !== "dead");
-    if (prismatic && state === "title") {
-      const carried = Number(sessionStorage.getItem("lanternfall-next-lives"));
-      if (carried >= 1 && carried <= 3) lives = carried;
-      sessionStorage.removeItem("lanternfall-next-lives");
+    if(startingTitle){
+      const carried=Number(sessionGet("lanternfall-next-lives"));
+      if(carried>=1&&carried<=3)lives=carried;
+      sessionRemove("lanternfall-next-lives");
     }
     setState("playing");
     notify("AIM AT THE STONE. JUMP INTO THE LIGHT.", 4);
   };
   $("secondary").onclick = () => {
-    resetLevel(true);
-    setState("title");
+    if(state==="complete"||state==="paused"){showLevelSelect();return;}
+    resetLevel(true);returnToTitle();
   };
+  $("select-open").onclick=showLevelSelect;
+  $("leaderboard-open").onclick=showLeaderboard;
+  $("auto-advance").onclick=()=>{profile.autoAdvance=!profile.autoAdvance;saveProfile();$("auto-advance").textContent="Auto advance: "+(profile.autoAdvance?"ON":"OFF")};
+  $("auto-advance").textContent="Auto advance: "+(profile.autoAdvance?"ON":"OFF");
+  $("mute-button").textContent=muted?"Sound: off":"Sound: on";
+  $("mute-button").onclick=()=>{startAudio();setMuted(!muted)};
   function pause() {
     if (state === "playing") setState("paused");
     else if (state === "paused") setState("playing");
@@ -744,6 +961,7 @@
       if (switchCooldown <= 0 && next !== lanternColor) {
         lanternColor = next;
         switchCooldown = .5;
+        sound("colour-switch");
       }
       return;
     }
@@ -771,7 +989,7 @@
   function loseLife() {
     lives--;
     deaths++;
-    sound("fall");
+    sound("death");
     setState(lives > 0 ? "dead" : "gameover");
   }
   function tick(dt) {
@@ -809,7 +1027,7 @@
           player.x - 0.22 < p.x + p.width / 2 &&
           oldY >= p.y - 0.035 &&
           player.y <= p.y &&
-          isLit(player.x, p.y) && matches(p.color)
+          isLit(player.x, p.y) && matches(p.color) && !p.crumbled
         ) {
           player.y = p.y;
           player.vy = 0;
@@ -822,14 +1040,40 @@
         }
       }
     }
+    const standing = platforms.find((p) => player.grounded && Math.abs(player.y-p.y)<.001 &&
+      player.x+.22>p.x-p.width/2 && player.x-.22<p.x+p.width/2);
+    for (const p of platforms) {
+      if (!p.crumble) continue;
+      if (standing === p && !p.crumbled) p.crumbleActivated = true;
+      if (p.crumbleActivated && !p.crumbled) {
+        p.crumbleTime += dt;
+        if (p.crumbleTime >= 2) { p.crumbled = true; if(standing===p){player.grounded=false;player.vy=Math.min(player.vy,0);} }
+      }
+    }
     for (const f of fireflies) {
-      if (!f.taken && matches(f.color) && Math.hypot(player.x - f.x, player.y + 0.8 - f.y) < 0.85) {
+      if (!f.taken && matches(f.color) && Math.hypot(player.x - f.x, player.y + 0.8 - f.y) < upgradeEffects().magnet) {
         f.taken = true;
         f.group.visible = false;
         collected++;
-        fuel = Math.min(level.fuel.capacity, fuel + level.fuel.pickup);
+        const bankKey=level.id+":"+f.index;
+        if(!profile.banked.includes(bankKey)){profile.banked.push(bankKey);profile.bank++;saveProfile();}
+        fuel = Math.min(upgradeEffects().capacity, fuel + level.fuel.pickup);
         sound("pickup");
         notify("+24 LIGHT · FIREFLY FOUND", 1.3);
+      }
+    }
+    hazardInvuln = Math.max(0, hazardInvuln - dt);
+    if (hazardInvuln <= 0) {
+      for (const w of wisps) {
+        if (Math.hypot(player.x-w.group.position.x, player.y+.75-w.group.position.y) < .82) {
+          fuel = Math.max(0, fuel - 15);
+          hazardInvuln = 1;
+          const away = player.x < w.group.position.x ? -1 : 1;
+          player.vx = away * 5.2; player.vy = Math.max(player.vy, 3.1); player.grounded = false;
+          sound("hazard-hit");
+          notify("GLOOM WISP · −15 LIGHT",1.2);
+          break;
+        }
       }
     }
     if (player.y < level.hazards.find((h) => h.type === "sea").y) {
@@ -841,6 +1085,13 @@
       setState("complete");
       return;
     }
+    if (!player.grounded) {
+      for (const w of winds) {
+        if (player.x >= w.x1 && player.x <= w.x2 && player.y >= w.y1 && player.y <= w.y2) {
+          player.vx = T.MathUtils.clamp(player.vx + w.strength * w.direction * dt, -8.5, 8.5);
+        }
+      }
+    }
     if (fuel < 20 && toastTime <= 0) notify("LOW LIGHT · FIND A FIREFLY", 1.5);
     if (toastTime > 0) {
       toastTime -= dt;
@@ -851,6 +1102,7 @@
     simTime += dt;
     uniforms.clock.value = simTime;
     uniforms.activeMode.value = colors.indexOf(lanternColor) + 1;
+    uniforms.litRadius.value = upgradeEffects().radius;
     uniforms.tint.value.set(palette[lanternColor]);
     warm.color.set(palette[lanternColor]);
     beam.material.uniforms.tint.value.set(palette[lanternColor]);
@@ -861,6 +1113,27 @@
     lanternMaterial.emissive.set(palette[lanternColor]);
     sourceGlow.material.uniforms.tint.value.copy(keeperTint.value);
     keeperTrail.forEach((t) => t.material.color.set(palette[lanternColor]));
+    wisps.forEach((w) => {
+      w.group.position.set(w.x + Math.sin(simTime*w.speed+w.phase)*w.rangeX,
+        w.y + Math.sin(simTime*w.speed*.73+w.phase)*w.rangeY,-.2);
+      w.group.rotation.z = simTime*.28;
+      w.ring.material.opacity = .58 + .16*Math.sin(simTime*3+w.phase);
+    });
+    winds.forEach((w) => w.streaks.forEach((st) => {
+      const bandWidth=w.x2-w.x1;
+      const drift=(st.x-w.x1 + simTime*(.65+Math.abs(w.strength)*.12)*w.direction + bandWidth)%bandWidth;
+      st.mesh.position.x=w.x1+(drift+bandWidth)%bandWidth;
+      st.mesh.position.y = st.y + Math.sin(simTime*1.5+st.phase)*.05;
+    }));
+    platforms.forEach((p) => {
+      if (!p.crumble) return;
+      const fading = p.crumbleTime >= 1.5;
+      p.cracks.forEach((c,i) => { c.visible = fading; c.material.opacity = Math.min(.95,.25+(p.crumbleTime-1.5)*1.35+i*.12); });
+      if (fading && !p.crumbled) p.group.children.forEach((child) => {
+        if (child.material) child.material.opacity = Math.max(.22,1-(p.crumbleTime-1.5)*1.25);
+      });
+      if (p.crumbled) p.group.visible = false;
+    });
     signs.forEach((s) => {
       s.sprite.visible = state === "playing" || state === "paused";
       s.sprite.position.x = Math.max(s.x, cameraX - camera.right + 4.25);
@@ -969,12 +1242,15 @@
     const dawn = T.MathUtils.smoothstep(player.x, 34, 45);
     ambient.intensity = 2.1 + dawn * 1.2;
     scene.background = null;
-    scene.fog.color.set(0x18244d).lerp(new T.Color(0x9a91b8), dawn * 0.65);
-    renderer.setClearColor(
-      new T.Color(0x111a3d).lerp(new T.Color(0xb2a7ca), dawn * 0.85),
-    );
+    const solenne = level.world === "SOLENNE";
+    scene.fog.color.set(solenne?0x10152e:0x18244d).lerp(new T.Color(0x9a91b8), solenne?0:dawn*.65);
+    scene.fog.density = solenne ? .021 : .015;
+    renderer.setClearColor(solenne ? 0x070b20 : 0x111a3d);
+    if (!solenne) renderer.setClearColor(new T.Color(0x111a3d).lerp(new T.Color(0xb2a7ca), dawn * 0.85));
     $("fuel-bar").style.width = fuel + "%";
     $("fuel-number").textContent = Math.ceil(fuel);
+    $("fuel-number").dataset.capacity = String(upgradeEffects().capacity);
+    $("fuel-label").textContent = "✦ LIGHT / " + upgradeEffects().capacity;
     $("fuel-bar").style.background = fuel < 20 ? "#ef826f" : "#ffd166";
     $("fuel-status").textContent =
       fuel === 0
@@ -1005,15 +1281,27 @@
   }
   resetLevel(true);
   setState("title");
+  if(sessionGet("lanternfall-autostart")==="1"){
+    sessionRemove("lanternfall-autostart");
+    setTimeout(()=>$("primary").click(),80);
+  }
   requestAnimationFrame(frame);
   // Read-only snapshots for reproducible browser QA. No gameplay state writes.
   window.Lanternfall = {
     snapshot: () => ({
       state,
       level: level.id,
+      world:level.world,
+      upgrades:{...runUpgrades},
+      effects:upgradeEffects(),
+      bank:profile.bank,
+      profile:JSON.parse(JSON.stringify(profile)),
+      hazards:{wisps:wisps.map(w=>({x:w.group.position.x,y:w.group.position.y,invulnerable:hazardInvuln})),
+        winds:winds.map(w=>({x1:w.x1,x2:w.x2,y1:w.y1,y2:w.y2,direction:w.direction,strength:w.strength})),
+        crumble:platforms.map((p,i)=>({index:i,time:p.crumbleTime,crumbled:p.crumbled}))},
       lanternColor,
       switchCooldown,
-      solid: platforms.map((p) => isLit(p.x, p.y) && matches(p.color)),
+      solid: platforms.map((p) => isLit(p.x, p.y) && matches(p.color) && !p.crumbled),
       fireflies: fireflies.map((f) => ({ taken: f.taken, locked: !matches(f.color) })),
       player: { ...player },
       fuel,
@@ -1036,6 +1324,7 @@
         triangles: renderer.info.render.triangles,
       },
     }),
+    levelData: () => level,
     project: (x, y) => {
       const p = new T.Vector3(x, y, 0).project(camera);
       return {
