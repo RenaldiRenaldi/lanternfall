@@ -1,0 +1,29 @@
+{
+  "name": "REY",
+  "short_name": "REY",
+  "description": "A tiny night platformer. Aim your lantern. Make stone real. Reach the lighthouse.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0B1026",
+  "background_color": "#0B1026",
+  "icons": [
+    {
+      "src": "icons/lantern-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/lantern-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/lantern-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

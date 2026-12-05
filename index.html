@@ -9,6 +9,7 @@
       content="A tiny night platformer. Aim your lantern. Make stone real. Reach the lighthouse."
     />
     <link rel="icon" href="data:," />
+    <link rel="manifest" href="manifest.json" />
     <title>LANTERNFALL — Vesper</title>
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -91,5 +92,12 @@
     <script src="vendor/three.min.js"></script>
     <script src="levels/bundle.js"></script>
     <script src="game.js"></script>
+    <script>
+      if (window.location.protocol.startsWith("http") && "serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
+          console.error("Service worker registration failed:", error);
+        });
+      }
+    </script>
   </body>
 </html>
