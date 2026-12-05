@@ -407,3 +407,19 @@ suite completes.
 - Checkpoint: node syntax + diff whitespace checks PASS; offline suite PASS,
   first frame 3,700 ms, zero requests/errors, title 161 calls / 2,052 triangles.
   Added tests/sky.cjs; full pixel/viewport and regression verification in progress.
+
+### Sky readability refinement checkpoint
+
+- Independent pixel fixtures confirmed visible aurora, clouds, diagonal Milky Way
+  and hero stars. Refined clouds from thin ridges into overlapping soft puffs;
+  their three depth/speed layers remain one quad each. Seven hero stars share
+  tiny glow sprites and slow twinkle inside the same Points draw call.
+- Added shader exclusion rectangles around the actual location/fuel/counter/Sound
+  bounds, recalculated only on state or viewport changes. This protects the
+  cramped 512px HUD without moving, restyling, or editing any UI. Pixel QA now
+  compares those regions against an otherwise identical no-sky-detail fixture.
+- Fixed an inverted-edge smoothstep in dust glow; removed unused aspect uniform.
+- Final shaders compile/render without console errors. Full VESPER browser suite
+  PASS (all eight pickups, lives, pause/jump/ghost/retry/resize assertions retained).
+  Campaign storage/crumble/wisp/wind checks PASS so far; campaign traversal and
+  final sky/viewport regression runs remain in progress. No completed claim yet.

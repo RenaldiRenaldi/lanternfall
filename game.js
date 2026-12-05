@@ -355,19 +355,26 @@
   let skySeed = 190731;
   const skyRand = () => ((skySeed = (skySeed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const skyClock = { value: 0 };
-  const skyAspect = { value: innerWidth / innerHeight };
+  const skyBlocks = { value:Array.from({length:4},()=>new T.Vector4(-2,-2,-1,-1)) };
+  let skyLayoutKey="";
+  const skyMaskShader=`uniform vec4 skyBlocks[4];
+    float clearSky(vec2 p){float a=1.;for(int i=0;i<4;i++){
+      vec4 b=skyBlocks[i];a*=1.-step(b.x,p.x)*step(p.x,b.z)*step(b.y,p.y)*step(p.y,b.w);
+    }return a;}`;
   const skyLayer = new T.Group();
   scene.add(skyLayer);
   const skyVertex = `varying vec2 uvv;varying vec2 screenUV;
     void main(){uvv=uv;vec4 p=modelMatrix*vec4(position,1.);screenUV=p.xy*.5+.5;
-    gl_Position=vec4(p.xy,-.16,1.);}`;
+    gl_Position=vec4(p.xy,-.16+p.z,1.);}`;
   function skyQuad(w,h,x,y,fragment,extra={},additive=true,order=-100) {
     const m = mesh(new T.PlaneGeometry(w,h),new T.ShaderMaterial({
       transparent:additive,depthWrite:!additive,depthTest:true,fog:false,
       blending:additive?T.AdditiveBlending:T.NormalBlending,
-      uniforms:{clock:skyClock,aspect:skyAspect,...extra},vertexShader:skyVertex,
-      fragmentShader:`varying vec2 uvv;varying vec2 screenUV;uniform float clock;uniform float aspect;
-        ${fragment}`,
+      uniforms:{clock:skyClock,skyBlocks,...extra},vertexShader:skyVertex,
+      fragmentShader:`varying vec2 uvv;varying vec2 screenUV;uniform float clock;
+        ${skyMaskShader}
+        ${additive?fragment.replace("void main()","void skyFragment()"):fragment}
+        ${additive?"void main(){skyFragment();gl_FragColor.a*=clearSky(screenUV);}":""}`,
     }),x,y,0,skyLayer);
     m.frustumCulled=false;m.renderOrder=order;
     return m;
@@ -387,7 +394,7 @@
     void main(){float d=(uvv.y-.5-(uvv.x-.5)*.38)*4.;
       float dust=.62+.22*sin(uvv.x*27.)+.16*sin(uvv.x*63.+uvv.y*18.);
       float a=exp(-d*d*8.)*dust*.065;
-      a*=smoothstep(.80,.76,screenUV.y)*smoothstep(.63,.68,screenUV.y);
+      a*=(1.-smoothstep(.76,.80,screenUV.y))*smoothstep(.63,.68,screenUV.y);
       gl_FragColor=vec4(vec3(.42,.46,.67),a);
     }`);
   function skyPoints(count,heroes) {
@@ -404,14 +411,14 @@
     for(const [key,values,n] of [['position',pos,3],['tint',tints,3],['size',sizes,1],['phase',phases,1]])
       geo.setAttribute(key,new T.Float32BufferAttribute(values,n));
     const points=new T.Points(geo,new T.ShaderMaterial({
-      transparent:true,depthWrite:false,uniforms:{clock:skyClock,pixelRatio:{value:Math.min(devicePixelRatio,1.75)}},
+      transparent:true,depthWrite:false,uniforms:{clock:skyClock,skyBlocks,pixelRatio:{value:Math.min(devicePixelRatio,1.75)}},
       vertexShader:`attribute vec3 tint;attribute float size;attribute float phase;uniform float pixelRatio;
-        varying vec3 color;varying float twinkle;uniform float clock;
-        void main(){color=tint;twinkle=phase<0.?1.:.94+.06*sin(clock*.65+phase);
-        gl_Position=vec4(position.xy,-.17,1.);gl_PointSize=size*pixelRatio;}`,
-      fragmentShader:`varying vec3 color;varying float twinkle;
+        varying vec3 color;varying vec2 screenUV;varying float twinkle;varying float glow;uniform float clock;
+        void main(){color=tint;screenUV=position.xy*.5+.5;glow=phase<0.?0.:1.;twinkle=phase<0.?1.:.94+.06*sin(clock*.65+phase);
+        gl_Position=vec4(position.xy,-.17,1.);gl_PointSize=size*pixelRatio${heroes?'*(phase<0.?1.:2.4)':''};}`,
+      fragmentShader:`varying vec3 color;varying vec2 screenUV;varying float twinkle;varying float glow;${skyMaskShader}
         void main(){float r=length(gl_PointCoord-.5)*2.;
-        gl_FragColor=vec4(color,${heroes?'.96':'.50'}*twinkle*(1.-smoothstep(.45,1.,r)));
+        gl_FragColor=vec4(color,clearSky(screenUV)*${heroes?'.96':'.50'}*twinkle*mix(1.-smoothstep(.45,1.,r),(1.-smoothstep(.15,.43,r))+.08*pow(max(0.,1.-r),2.),glow));
         #include <colorspace_fragment>
         }`,
     }));
@@ -434,34 +441,37 @@
   const skyClouds=[[-.71,.35,.88,.23,.0016], [.12,.30,.73,.21,-.0011], [.70,.38,.66,.22,.0008]].map(([x,y,w,h,speed],i)=>{
     const m=skyQuad(w,h,x,y,`
       void main(){vec2 p=uvv;
-        float edge=.38+.18*sin(p.x*3.14159)+.10*sin(p.x*19.);
-        float body=exp(-pow((p.y-edge)/.22,2.));
-        float a=body*smoothstep(0.,.18,p.x)*(1.-smoothstep(.80,1.,p.x))*.145;
+        float d=min(length((p-vec2(.25,.45))/vec2(.25,.31)),
+          min(length((p-vec2(.48,.55))/vec2(.28,.39)),length((p-vec2(.74,.43))/vec2(.25,.28))));
+        float a=(1.-smoothstep(.50,1.,d))*.145;
         vec3 c=mix(vec3(.11,.14,.28),vec3(.682,.729,.867),smoothstep(.33,.70,p.y));
         gl_FragColor=vec4(c,a);
         #include <colorspace_fragment>
       }`,{},true,-96);
     // Normal blending preserves the darker underside rather than adding haze.
     m.material.blending=T.NormalBlending;
+    m.position.z=-i*.002;
     return {mesh:m,x,speed,phase:i};
   });
   // Keep the moon's established lighthouse-side position, with soft layered halos.
-  const moonSkyVertex=`varying vec2 uvv;void main(){uvv=uv;
+  const moonSkyVertex=`varying vec2 uvv;varying vec2 screenUV;void main(){uvv=uv;
     vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);
     // Counter the downward view's depth offset; the moon stays at its world X.
-    p.y=.49+position.y*projectionMatrix[1][1];p.z=-.2;gl_Position=p;}`;
+    p.y=.49+position.y*projectionMatrix[1][1];p.z=-.2;screenUV=p.xy*.5+.5;gl_Position=p;}`;
   const moonHalos=[ [5.4,.045], [3.5,.085], [2.1,.18] ].map(([radius,alpha])=>
     mesh(new T.PlaneGeometry(radius*2,radius*2),new T.ShaderMaterial({
       transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-      uniforms:{alpha:{value:alpha}},vertexShader:moonSkyVertex,
-      fragmentShader:`varying vec2 uvv;uniform float alpha;void main(){float r=length((uvv-.5)*2.);
-        gl_FragColor=vec4(.52,.63,.88,pow(max(0.,1.-r),2.)*alpha);
+      uniforms:{alpha:{value:alpha},skyBlocks},vertexShader:moonSkyVertex,
+      fragmentShader:`varying vec2 uvv;varying vec2 screenUV;uniform float alpha;${skyMaskShader}
+      void main(){float r=length((uvv-.5)*2.);
+        gl_FragColor=vec4(.52,.63,.88,pow(max(0.,1.-r),2.)*alpha*clearSky(screenUV));
         #include <colorspace_fragment>
       }`,
     }),31,6.4,-27));
   const moonDisc=mesh(new T.CircleGeometry(1.35,32),new T.ShaderMaterial({
-    transparent:true,vertexShader:moonSkyVertex,
-    fragmentShader:`void main(){gl_FragColor=vec4(.894,.898,.957,.94);}`,
+    transparent:true,uniforms:{skyBlocks},vertexShader:moonSkyVertex,
+    fragmentShader:`varying vec2 screenUV;${skyMaskShader}
+      void main(){float a=clearSky(screenUV);if(a<.5)discard;gl_FragColor=vec4(.894,.898,.957,.94);}`,
   }),31,6.4,-26.8);
   moonDisc.frustumCulled=false;
   moonHalos.forEach(m=>{m.frustumCulled=false;});
@@ -1294,7 +1304,17 @@
     simTime += dt;
     uniforms.clock.value = simTime;
     skyClock.value += dt;
-    skyAspect.value = innerWidth / innerHeight;
+    // Read layout only on state/viewport changes, before this frame's DOM writes.
+    const skyKey=state+":"+innerWidth+":"+innerHeight;
+    if(skyKey!==skyLayoutKey){
+      skyLayoutKey=skyKey;
+      [".location",".fuel-block",".counters","#mute-button"].forEach((selector,i)=>{
+        const el=document.querySelector(selector),r=el.getBoundingClientRect();
+        const visible=r.width>0&&r.height>0;
+        skyBlocks.value[i].set(visible?(r.left-8)/innerWidth:-2,visible?1-(r.bottom+8)/innerHeight:-2,
+          visible?(r.right+8)/innerWidth:-1,visible?1-(r.top-8)/innerHeight:-1);
+      });
+    }
     auroras.forEach((veil,i)=>{veil.position.x=(i?.18:-.16)+Math.sin(skyClock.value*.209+i*2.4)*.028;});
     skyClouds.forEach(cloud=>{cloud.mesh.position.x=cloud.x+Math.sin(skyClock.value*.04+cloud.phase)*cloud.speed/.04;});
     uniforms.activeMode.value = colors.indexOf(lanternColor) + 1;
@@ -1521,7 +1541,8 @@
       sky: {
         milkyStars:milkyStars.geometry.attributes.position.count,heroStars:heroStars.geometry.attributes.position.count,
         veils:auroras.map(m=>({x:m.position.x,alpha:m.material.uniforms.alpha.value})),
-        clouds:skyClouds.map(c=>({x:c.mesh.position.x,y:c.mesh.position.y})),
+        clouds:skyClouds.map(c=>({x:c.mesh.position.x,y:c.mesh.position.y,depth:c.mesh.position.z})),
+        exclusions:skyBlocks.value.map(b=>b.toArray()),
         moonRadius:moonDisc.geometry.parameters.radius,haloRadii:[5.4,3.5,2.1],clock:skyClock.value,
       },
       render: {
