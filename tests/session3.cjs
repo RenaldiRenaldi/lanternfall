@@ -12,6 +12,7 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     args:['--no-sandbox','--enable-unsafe-swiftshader']});
   const context=await browser.newContext({viewport:{width:1024,height:640}});
   const page=await context.newPage(),errors=[];
+  const screenRenders={};
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   await page.addInitScript(()=>{
@@ -39,10 +40,15 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
       const s=await snap();
       if(s.state==='complete'){await page.keyboard.up('Space');await page.keyboard.up('KeyD');return s}
       assert.equal(s.state,'playing','unexpected state '+s.state+' at '+data.id+' island '+current);
+      if(data.world==='SOLENNE'&&frame%20===0){
+        const tower=await page.evaluate(g=>[Lanternfall.project(g.x,g.y),Lanternfall.project(g.x,g.y+6.1)],data.goal);
+        assert.ok(tower.every(p=>p.x>0&&p.x<1024&&p.y>0&&p.y<640),'SOLENNE lighthouse stays on screen');
+      }
       const p=data.platforms[Math.min(current,data.platforms.length-1)];
       const next=data.platforms[Math.min(current+1,data.platforms.length-1)];
       await aim(s.player.x+5,s.player.y+.1);
       if(jumping&&captureAt===current&&s.player.grounded){
+        screenRenders['solenne-play']={...s.render};
         await page.screenshot({path:'artifacts/session3-solenne-play.png'});
         await page.setViewportSize({width:512,height:320});await step();
         await page.screenshot({path:'artifacts/session3-solenne-play-512-review.png'});
@@ -80,8 +86,10 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
     assert.equal((await snap()).state,'playing','next crossing must auto-start');
   };
   const screenshotPair=async(name)=>{
+    await step();
     await page.screenshot({path:'artifacts/session3-'+name+'.png'});
     console.log('Screen render',name,(await snap()).render);
+    screenRenders[name]={...(await snap()).render};
     await page.setViewportSize({width:512,height:320});await step();
     await page.screenshot({path:'artifacts/session3-'+name+'-512-review.png'});
     await page.setViewportSize({width:1024,height:640});await step();
@@ -258,7 +266,7 @@ const campaign=['vesper-01',...Array.from({length:7},(_,i)=>'vesper'+String(i+2)
   assert.deepEqual([...errors,...hazardErrors],[]);await hazardContext.close();
   const report={levels:all.length,cleanRuns:all,worldShares:byWorld,
     shopBanks:[shopBank1,shopBank2,shopBank3],fallbackStorage:true,crumble:true,wispHit:hit,
-    wind:{control,wind},leaderboard:true,upgradeTiers:true,render:(await snap()).render};
+    wind:{control,wind},leaderboard:true,upgradeTiers:true,screenRenders,render:(await snap()).render};
   fs.writeFileSync('artifacts/session3-qa.json',JSON.stringify(report,null,2));
   console.log('PASS: campaign, hazards, economy, persistence, records',JSON.stringify(report,null,2));
   await browser.close();
