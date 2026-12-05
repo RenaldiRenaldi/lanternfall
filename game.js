@@ -75,7 +75,7 @@
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.setClearColor(0x111a3d);
+  renderer.setClearColor(0x0b1026);
   renderer.outputColorSpace = T.SRGBColorSpace;
   $("game").appendChild(renderer.domElement);
   const scene = new T.Scene();
@@ -349,14 +349,122 @@
     );
     m.rotation.y = rand() * 3;
   }
-  // A broad, translucent moon haze and layered mist sit behind the play line.
-  const moonGlow = mesh(new T.CircleGeometry(6.8, 32), new T.MeshBasicMaterial({
-    color: 0x7389c8, transparent: true, opacity: 0.1, depthWrite: false,
-    blending: T.AdditiveBlending,
-  }), 31, 6.4, -27);
-  mesh(new T.CircleGeometry(1.05, 32), new T.MeshBasicMaterial({
-    color: 0xd7dcf2, transparent: true, opacity: 0.88,
-  }), 31, 6.4, -26.8);
+  // Blue hour: clip-space geometry remains a distant backdrop at every aspect
+  // ratio. Reserve the top 19% for HUD, and end the veils above the play line.
+  // A separate PRNG deliberately leaves every existing atmosphere seed intact.
+  let skySeed = 190731;
+  const skyRand = () => ((skySeed = (skySeed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const skyClock = { value: 0 };
+  const skyAspect = { value: innerWidth / innerHeight };
+  const skyLayer = new T.Group();
+  scene.add(skyLayer);
+  const skyVertex = `varying vec2 uvv;varying vec2 screenUV;
+    void main(){uvv=uv;vec4 p=modelMatrix*vec4(position,1.);screenUV=p.xy*.5+.5;
+    gl_Position=vec4(p.xy,-.16,1.);}`;
+  function skyQuad(w,h,x,y,fragment,extra={},additive=true,order=-100) {
+    const m = mesh(new T.PlaneGeometry(w,h),new T.ShaderMaterial({
+      transparent:additive,depthWrite:!additive,depthTest:true,fog:false,
+      blending:additive?T.AdditiveBlending:T.NormalBlending,
+      uniforms:{clock:skyClock,aspect:skyAspect,...extra},vertexShader:skyVertex,
+      fragmentShader:`varying vec2 uvv;varying vec2 screenUV;uniform float clock;uniform float aspect;
+        ${fragment}`,
+    }),x,y,0,skyLayer);
+    m.frustumCulled=false;m.renderOrder=order;
+    return m;
+  }
+  const skyGradient = skyQuad(2,2,0,0,`
+    void main(){float y=screenUV.y;
+      vec3 indigo=vec3(.0431,.0627,.1490),violet=vec3(.1647,.1294,.3137);
+      vec3 rose=vec3(.4196,.2275,.3686),gold=vec3(.7882,.5412,.2941);
+      vec3 c=mix(violet,indigo,smoothstep(.68,1.,y));
+      c=mix(c,rose*.53,exp(-pow((y-.68)/.12,2.)));
+      c=mix(c,gold*.38,exp(-pow((y-.625)/.025,2.))*.72);
+      c=mix(vec3(.026,.043,.094),c,smoothstep(.48,.63,y));
+      gl_FragColor=vec4(c,1.);
+    }`,{},false);
+  // One faint stellar river, with a broad, irregular dust glow underneath.
+  const milkyGlow = skyQuad(2,.46,0,.44,`
+    void main(){float d=(uvv.y-.5-(uvv.x-.5)*.38)*4.;
+      float dust=.62+.22*sin(uvv.x*27.)+.16*sin(uvv.x*63.+uvv.y*18.);
+      float a=exp(-d*d*8.)*dust*.065;
+      a*=smoothstep(.80,.76,screenUV.y)*smoothstep(.63,.68,screenUV.y);
+      gl_FragColor=vec4(vec3(.42,.46,.67),a);
+    }`);
+  function skyPoints(count,heroes) {
+    const pos=[],tints=[],sizes=[],phases=[];
+    for(let i=0;i<count;i++) {
+      const x=skyRand()*1.98-.99;
+      const y=heroes ? .18+skyRand()*.43 : .44+x*.085+(skyRand()+skyRand()+skyRand()-1.5)*.065;
+      pos.push(x,y,0);
+      const c=new T.Color([0xf4eedb,0xd5e4ef,0xa6d5d7][i%3]);
+      tints.push(c.r,c.g,c.b);sizes.push(heroes?1.8+skyRand()*.8:.6+skyRand());
+      phases.push(heroes&&i<7?skyRand()*6.28:-10);
+    }
+    const geo=new T.BufferGeometry();
+    for(const [key,values,n] of [['position',pos,3],['tint',tints,3],['size',sizes,1],['phase',phases,1]])
+      geo.setAttribute(key,new T.Float32BufferAttribute(values,n));
+    const points=new T.Points(geo,new T.ShaderMaterial({
+      transparent:true,depthWrite:false,uniforms:{clock:skyClock,pixelRatio:{value:Math.min(devicePixelRatio,1.75)}},
+      vertexShader:`attribute vec3 tint;attribute float size;attribute float phase;uniform float pixelRatio;
+        varying vec3 color;varying float twinkle;uniform float clock;
+        void main(){color=tint;twinkle=phase<0.?1.:.94+.06*sin(clock*.65+phase);
+        gl_Position=vec4(position.xy,-.17,1.);gl_PointSize=size*pixelRatio;}`,
+      fragmentShader:`varying vec3 color;varying float twinkle;
+        void main(){float r=length(gl_PointCoord-.5)*2.;
+        gl_FragColor=vec4(color,${heroes?'.96':'.50'}*twinkle*(1.-smoothstep(.45,1.,r)));
+        #include <colorspace_fragment>
+        }`,
+    }));
+    points.frustumCulled=false;points.renderOrder=-98;skyLayer.add(points);return points;
+  }
+  const milkyStars=skyPoints(580,false),heroStars=skyPoints(52,true);
+  // Two curtains, each one quad: vertical folds with a feathered lower edge.
+  const auroras=[0x2ec4b6,0xff4387].map((color,i)=>skyQuad(1.7,.37,i?.18:-.16,i?.36:.42,`
+    uniform vec3 tint;uniform float phase;uniform float alpha;
+    void main(){float x=uvv.x+sin(clock*.209+phase)*.016;
+      float crest=.60+.12*sin(x*7.+clock*.16+phase)+.045*sin(x*20.-clock*.12);
+      float folds=pow(.5+.5*sin(x*92.+sin(x*17.+clock*.2)*2.),3.);
+      float veil=exp(-pow((uvv.y-crest)/.22,2.))*(.24+folds*.76);
+      float mask=smoothstep(0.,.18,uvv.x)*(1.-smoothstep(.80,1.,uvv.x));
+      mask*=smoothstep(.60,.65,screenUV.y)*(1.-smoothstep(.78,.81,screenUV.y));
+      gl_FragColor=vec4(tint,veil*mask*alpha);
+      #include <colorspace_fragment>
+    }`,{tint:{value:new T.Color(color)},phase:{value:i*2.4},alpha:{value:i?.055:.115}},true,-97));
+  // Three broad scalloped puffs, lit above with a dark belly. Each costs one quad.
+  const skyClouds=[[-.71,.35,.88,.23,.0016], [.12,.30,.73,.21,-.0011], [.70,.38,.66,.22,.0008]].map(([x,y,w,h,speed],i)=>{
+    const m=skyQuad(w,h,x,y,`
+      void main(){vec2 p=uvv;
+        float edge=.38+.18*sin(p.x*3.14159)+.10*sin(p.x*19.);
+        float body=exp(-pow((p.y-edge)/.22,2.));
+        float a=body*smoothstep(0.,.18,p.x)*(1.-smoothstep(.80,1.,p.x))*.145;
+        vec3 c=mix(vec3(.11,.14,.28),vec3(.682,.729,.867),smoothstep(.33,.70,p.y));
+        gl_FragColor=vec4(c,a);
+        #include <colorspace_fragment>
+      }`,{},true,-96);
+    // Normal blending preserves the darker underside rather than adding haze.
+    m.material.blending=T.NormalBlending;
+    return {mesh:m,x,speed,phase:i};
+  });
+  // Keep the moon's established lighthouse-side position, with soft layered halos.
+  const moonSkyVertex=`varying vec2 uvv;void main(){uvv=uv;
+    vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    // Counter the downward view's depth offset; the moon stays at its world X.
+    p.y=.49+position.y*projectionMatrix[1][1];p.z=-.2;gl_Position=p;}`;
+  const moonHalos=[ [5.4,.045], [3.5,.085], [2.1,.18] ].map(([radius,alpha])=>
+    mesh(new T.PlaneGeometry(radius*2,radius*2),new T.ShaderMaterial({
+      transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+      uniforms:{alpha:{value:alpha}},vertexShader:moonSkyVertex,
+      fragmentShader:`varying vec2 uvv;uniform float alpha;void main(){float r=length((uvv-.5)*2.);
+        gl_FragColor=vec4(.52,.63,.88,pow(max(0.,1.-r),2.)*alpha);
+        #include <colorspace_fragment>
+      }`,
+    }),31,6.4,-27));
+  const moonDisc=mesh(new T.CircleGeometry(1.35,32),new T.ShaderMaterial({
+    transparent:true,vertexShader:moonSkyVertex,
+    fragmentShader:`void main(){gl_FragColor=vec4(.894,.898,.957,.94);}`,
+  }),31,6.4,-26.8);
+  moonDisc.frustumCulled=false;
+  moonHalos.forEach(m=>{m.frustumCulled=false;});
   const mist = [];
   const mistMaterial = new T.ShaderMaterial({
     transparent: true, depthWrite: false,
@@ -1185,6 +1293,10 @@
   function draw(dt) {
     simTime += dt;
     uniforms.clock.value = simTime;
+    skyClock.value += dt;
+    skyAspect.value = innerWidth / innerHeight;
+    auroras.forEach((veil,i)=>{veil.position.x=(i?.18:-.16)+Math.sin(skyClock.value*.209+i*2.4)*.028;});
+    skyClouds.forEach(cloud=>{cloud.mesh.position.x=cloud.x+Math.sin(skyClock.value*.04+cloud.phase)*cloud.speed/.04;});
     uniforms.activeMode.value = colors.indexOf(lanternColor) + 1;
     uniforms.litRadius.value = upgradeEffects().radius;
     uniforms.tint.value.set(palette[lanternColor]);
@@ -1331,8 +1443,7 @@
     const solenne = level.world === "SOLENNE";
     scene.fog.color.set(solenne?0x10152e:0x18244d).lerp(new T.Color(0x9a91b8), solenne?0:dawn*.65);
     scene.fog.density = solenne ? .021 : .015;
-    renderer.setClearColor(solenne ? 0x070b20 : 0x111a3d);
-    if (!solenne) renderer.setClearColor(new T.Color(0x111a3d).lerp(new T.Color(0xb2a7ca), dawn * 0.85));
+
     $("fuel-bar").style.width = (100 * fuel / upgradeEffects().capacity) + "%";
     $("fuel-number").textContent = Math.ceil(fuel);
     $("fuel-number").dataset.capacity = String(upgradeEffects().capacity);
@@ -1406,6 +1517,12 @@
         lanternPosition: lanternWorld.toArray(),
         beamOrigin: [0, 1, 2].map((i) => (beamGeo.attributes.position.array[6+i] +
           beamGeo.attributes.position.array[9+i]) / 2),
+      },
+      sky: {
+        milkyStars:milkyStars.geometry.attributes.position.count,heroStars:heroStars.geometry.attributes.position.count,
+        veils:auroras.map(m=>({x:m.position.x,alpha:m.material.uniforms.alpha.value})),
+        clouds:skyClouds.map(c=>({x:c.mesh.position.x,y:c.mesh.position.y})),
+        moonRadius:moonDisc.geometry.parameters.radius,haloRadii:[5.4,3.5,2.1],clock:skyClock.value,
       },
       render: {
         calls: renderer.info.render.calls,

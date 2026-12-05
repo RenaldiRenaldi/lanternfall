@@ -389,3 +389,21 @@ suite completes.
 - Enabled via `gh api repos/RenaldiRenaldi/lanternfall/pages` (source main, root, public, https enforced). Build status `built`; live at https://renaldirenaldi.github.io/lanternfall/ (serves tip 737762e, touch controls included).
 - **Live verification (real headless Chromium, 390×844, touch):** HTTP 200, `Lanternfall` boots, `body.touch` true, title visible, "Enter the night" → state `playing`, `#touch-controls` visible, canvas 390×844, zero page errors, zero failed requests. Screenshots `artifacts/pages-live-390-title.png` + `artifacts/pages-live-390-play.png` (keeper on gold platform, LIGHT draining 97, all four buttons in place). Script: `verify-pages-live.cjs` (committed).
 - **Verification hurdle, for the record:** headless Chromium could not reach the live site at first — `ERR_TUNNEL_CONNECTION_FAILED` on every host (the VM's egress proxy needs preemptive `Proxy-Authorization` on CONNECT, which Chromium will not send) and then `ERR_CERT_AUTHORITY_INVALID` (the proxy MITMs TLS with its own CA). Fix in the script: a tiny in-memory localhost CONNECT forwarder that adds the auth header from the shell's own `HTTPS_PROXY` env (never logged) + `--ignore-certificate-errors` (bypasses only the VM proxy artifact; the site serves a valid GitHub cert). The local test server on :8000 was unaffected (no_proxy).
+
+## Sky polish — 2026-12-05 (implementation checkpoint)
+
+- Rey requested SKY ONLY; read build status, differentiation §3, scene/HUD and all
+  five existing harnesses first. Followed the supplied locked blue-hour direction.
+- Added procedural indigo/violet/rose gradient and a narrow gold-rose horizon,
+  580 clustered Milky Way points + dust glow, two dim teal/rose swaying veils,
+  three broad silver-blue clouds, 52 hero stars, and a radius-1.35 moon with
+  three soft halos. Preserved the 220-star field and existing atmosphere RNG.
+- Camera-pitch inspection found the old world-positioned moon below the visible
+  sky. Its world position remains (31,6.4,-26.8); a sky projection compensates
+  for pitch so it becomes a visible lighthouse-side anchor. Sea depth required
+  explicit backdrop depth rather than a far quad hidden behind the sea plane.
+- Removed progress-driven clear-colour fade; the requested night gradient is
+  fixed across the crossing. Foreground lighting/fog/mechanics are unchanged.
+- Checkpoint: node syntax + diff whitespace checks PASS; offline suite PASS,
+  first frame 3,700 ms, zero requests/errors, title 161 calls / 2,052 triangles.
+  Added tests/sky.cjs; full pixel/viewport and regression verification in progress.
