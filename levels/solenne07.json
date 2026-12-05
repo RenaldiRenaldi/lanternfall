@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "id": "solenne07",
+  "world": "SOLENNE",
+  "name": "The last dark",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.9,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.8,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "rose",
+      "crumble": true
+    },
+    {
+      "x": 15,
+      "y": 0.2,
+      "width": 2.9,
+      "depth": 2.3,
+      "color": "gold",
+      "crumble": true
+    },
+    {
+      "x": 20,
+      "y": 1.9,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 25,
+      "y": 2.8,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "teal",
+      "crumble": true
+    },
+    {
+      "x": 30,
+      "y": 1.0,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 2.25
+    },
+    {
+      "x": 10,
+      "y": 3.1500000000000004,
+      "color": "rose"
+    },
+    {
+      "x": 15,
+      "y": 1.55,
+      "color": "gold"
+    },
+    {
+      "x": 20,
+      "y": 3.25
+    },
+    {
+      "x": 25,
+      "y": 4.15,
+      "color": "teal"
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wind",
+      "x1": 11.2,
+      "x2": 13.8,
+      "y1": 1.2,
+      "y2": 5.8,
+      "direction": -1,
+      "strength": 5.0
+    },
+    {
+      "type": "wisp",
+      "x": 17.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 4.8999999999999995
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 1.0
+  },
+  "charts": {
+    "timeTarget": 55,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 55 seconds"
+    ]
+  },
+  "signs": [
+    {
+      "x": 10,
+      "y": 5.1,
+      "text": "GOLD TO TEAL — CHANGE LIGHT MID-CROSSING"
+    }
+  ]
+}

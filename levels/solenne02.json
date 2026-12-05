@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "id": "solenne02",
+  "world": "SOLENNE",
+  "name": "The quiet violet sky",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.7,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.6,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "teal",
+      "crumble": true
+    },
+    {
+      "x": 15,
+      "y": 0.3,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 20,
+      "y": 1.6,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "rose",
+      "crumble": true
+    },
+    {
+      "x": 25,
+      "y": 2.4,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 30,
+      "y": 0.9,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 2.05
+    },
+    {
+      "x": 10,
+      "y": 2.95,
+      "color": "teal"
+    },
+    {
+      "x": 15,
+      "y": 1.6500000000000001
+    },
+    {
+      "x": 20,
+      "y": 2.95,
+      "color": "rose"
+    },
+    {
+      "x": 25,
+      "y": 3.75
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wind",
+      "x1": 11.2,
+      "x2": 13.8,
+      "y1": 1.2,
+      "y2": 5.8,
+      "direction": 1,
+      "strength": 5.0
+    },
+    {
+      "type": "wisp",
+      "x": 22.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 1.4
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 0.9
+  },
+  "charts": {
+    "timeTarget": 55,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 55 seconds"
+    ]
+  }
+}

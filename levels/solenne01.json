@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "id": "solenne01",
+  "world": "SOLENNE",
+  "name": "Night beyond Ember",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.6,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.4,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "gold",
+      "crumble": true
+    },
+    {
+      "x": 15,
+      "y": 0.2,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 20,
+      "y": 1.5,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "teal",
+      "crumble": true
+    },
+    {
+      "x": 25,
+      "y": 2.2,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 30,
+      "y": 0.8,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 1.9500000000000002
+    },
+    {
+      "x": 10,
+      "y": 2.75,
+      "color": "gold"
+    },
+    {
+      "x": 15,
+      "y": 1.55
+    },
+    {
+      "x": 20,
+      "y": 2.85,
+      "color": "teal"
+    },
+    {
+      "x": 25,
+      "y": 3.5500000000000003
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wisp",
+      "x": 17.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 0.7
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 0.8
+  },
+  "charts": {
+    "timeTarget": 55,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 55 seconds"
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "ember05",
+  "world": "EMBER",
+  "name": "Amber in the wind",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.8,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.6,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "rose"
+    },
+    {
+      "x": 15,
+      "y": 0.4,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 20,
+      "y": 1.7,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "gold"
+    },
+    {
+      "x": 25,
+      "y": 2.3,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 30,
+      "y": 1.0,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 2.1500000000000004
+    },
+    {
+      "x": 10,
+      "y": 2.95,
+      "color": "rose"
+    },
+    {
+      "x": 15,
+      "y": 1.75
+    },
+    {
+      "x": 20,
+      "y": 3.05,
+      "color": "gold"
+    },
+    {
+      "x": 25,
+      "y": 3.65
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wind",
+      "x1": 11.2,
+      "x2": 13.8,
+      "y1": 1.2,
+      "y2": 5.8,
+      "direction": -1,
+      "strength": 4.2
+    },
+    {
+      "type": "wisp",
+      "x": 17.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 3.5
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 1.0
+  },
+  "charts": {
+    "timeTarget": 48,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 48 seconds"
+    ]
+  }
+}

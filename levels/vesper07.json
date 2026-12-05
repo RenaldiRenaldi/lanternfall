@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "id": "vesper07",
+  "world": "VESPER",
+  "name": "The higher tide",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5.0,
+      "y": 1.2,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 9.9,
+      "y": 0.4,
+      "width": 3.0,
+      "depth": 2.3
+    },
+    {
+      "x": 14.9,
+      "y": 1.8,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 20.0,
+      "y": 0.5,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 25.1,
+      "y": 2.2,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 30.2,
+      "y": 1.1,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5.0,
+      "y": 2.55
+    },
+    {
+      "x": 9.9,
+      "y": 1.75
+    },
+    {
+      "x": 14.9,
+      "y": 3.1500000000000004
+    },
+    {
+      "x": 20.0,
+      "y": 1.85
+    },
+    {
+      "x": 25.1,
+      "y": 3.5500000000000003
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wind",
+      "x1": 11.1,
+      "x2": 13.700000000000001,
+      "y1": 1.2,
+      "y2": 5.8,
+      "direction": -1,
+      "strength": 4.2
+    }
+  ],
+  "goal": {
+    "x": 30.7,
+    "y": 1.1
+  },
+  "charts": {
+    "timeTarget": 42,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 42 seconds"
+    ]
+  }
+}

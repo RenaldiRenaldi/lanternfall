@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "id": "solenne06",
+  "world": "SOLENNE",
+  "name": "Threefold crossing",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.7,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.6,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "teal",
+      "crumble": true
+    },
+    {
+      "x": 15,
+      "y": 0.1,
+      "width": 2.9,
+      "depth": 2.3,
+      "color": "rose",
+      "crumble": true
+    },
+    {
+      "x": 20,
+      "y": 1.8,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 25,
+      "y": 2.6,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "gold",
+      "crumble": true
+    },
+    {
+      "x": 30,
+      "y": 0.9,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 2.05
+    },
+    {
+      "x": 10,
+      "y": 2.95,
+      "color": "teal"
+    },
+    {
+      "x": 15,
+      "y": 1.4500000000000002,
+      "color": "rose"
+    },
+    {
+      "x": 20,
+      "y": 3.1500000000000004
+    },
+    {
+      "x": 25,
+      "y": 3.95,
+      "color": "gold"
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wisp",
+      "x": 22.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 4.199999999999999
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 0.9
+  },
+  "charts": {
+    "timeTarget": 55,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 55 seconds"
+    ]
+  },
+  "signs": [
+    {
+      "x": 10,
+      "y": 5.1,
+      "text": "GOLD TO TEAL — CHANGE LIGHT MID-CROSSING"
+    }
+  ]
+}

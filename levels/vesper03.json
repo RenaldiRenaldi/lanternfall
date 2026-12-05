@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "vesper03",
+  "world": "VESPER",
+  "name": "The saltwind stairs",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5.0,
+      "y": 0.8,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 9.9,
+      "y": 1.6,
+      "width": 3.0,
+      "depth": 2.3
+    },
+    {
+      "x": 14.8,
+      "y": 0.6,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 19.8,
+      "y": 1.5,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 24.8,
+      "y": 2.1,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 29.8,
+      "y": 1.1,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5.0,
+      "y": 2.1500000000000004
+    },
+    {
+      "x": 9.9,
+      "y": 2.95
+    },
+    {
+      "x": 14.8,
+      "y": 1.9500000000000002
+    },
+    {
+      "x": 19.8,
+      "y": 2.85
+    },
+    {
+      "x": 24.8,
+      "y": 3.45
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    }
+  ],
+  "goal": {
+    "x": 30.3,
+    "y": 1.1
+  },
+  "charts": {
+    "timeTarget": 42,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 42 seconds"
+    ]
+  }
+}

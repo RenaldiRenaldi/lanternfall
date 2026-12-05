@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "ember07",
+  "world": "EMBER",
+  "name": "The long prism",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.7,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.5,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "teal"
+    },
+    {
+      "x": 15,
+      "y": 0.2,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 20,
+      "y": 1.5,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "rose"
+    },
+    {
+      "x": 25,
+      "y": 2.2,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 30,
+      "y": 0.9,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 2.05
+    },
+    {
+      "x": 10,
+      "y": 2.85,
+      "color": "teal"
+    },
+    {
+      "x": 15,
+      "y": 1.55
+    },
+    {
+      "x": 20,
+      "y": 2.85,
+      "color": "rose"
+    },
+    {
+      "x": 25,
+      "y": 3.5500000000000003
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wind",
+      "x1": 11.2,
+      "x2": 13.8,
+      "y1": 1.2,
+      "y2": 5.8,
+      "direction": -1,
+      "strength": 4.2
+    },
+    {
+      "type": "wisp",
+      "x": 17.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 4.8999999999999995
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 0.9
+  },
+  "charts": {
+    "timeTarget": 48,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 48 seconds"
+    ]
+  }
+}

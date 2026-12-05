@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "id": "vesper02",
+  "world": "VESPER",
+  "name": "Moonlit shallows",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 4.9,
+      "y": 0.4,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 9.8,
+      "y": 1.0,
+      "width": 3.0,
+      "depth": 2.3
+    },
+    {
+      "x": 14.7,
+      "y": 0.2,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 19.8,
+      "y": 1.1,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 24.8,
+      "y": 1.7,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 29.8,
+      "y": 0.8,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 4.9,
+      "y": 1.75
+    },
+    {
+      "x": 9.8,
+      "y": 2.35
+    },
+    {
+      "x": 14.7,
+      "y": 1.55
+    },
+    {
+      "x": 19.8,
+      "y": 2.45
+    },
+    {
+      "x": 24.8,
+      "y": 3.05
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    }
+  ],
+  "goal": {
+    "x": 30.3,
+    "y": 0.8
+  },
+  "charts": {
+    "timeTarget": 42,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 42 seconds"
+    ]
+  }
+}

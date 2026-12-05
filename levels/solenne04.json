@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "solenne04",
+  "world": "SOLENNE",
+  "name": "First falling stone",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.6,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.5,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "gold",
+      "crumble": true
+    },
+    {
+      "x": 15,
+      "y": 0.1,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 20,
+      "y": 1.6,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "teal",
+      "crumble": true
+    },
+    {
+      "x": 25,
+      "y": 2.3,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 30,
+      "y": 0.8,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 1.9500000000000002
+    },
+    {
+      "x": 10,
+      "y": 2.85,
+      "color": "gold"
+    },
+    {
+      "x": 15,
+      "y": 1.4500000000000002
+    },
+    {
+      "x": 20,
+      "y": 2.95,
+      "color": "teal"
+    },
+    {
+      "x": 25,
+      "y": 3.65
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wisp",
+      "x": 22.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 2.8
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 0.8
+  },
+  "charts": {
+    "timeTarget": 55,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 55 seconds"
+    ]
+  },
+  "signs": [
+    {
+      "x": 10,
+      "y": 4.9,
+      "text": "CRUMBLING STONE FADES, THEN FALLS AWAY"
+    }
+  ]
+}

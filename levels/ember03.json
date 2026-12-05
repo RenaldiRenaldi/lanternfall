@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "id": "ember03",
+  "world": "EMBER",
+  "name": "A rose between",
+  "spawn": {
+    "x": 0,
+    "y": 0
+  },
+  "fuel": {
+    "capacity": 100,
+    "drain": 3.2,
+    "pickup": 24
+  },
+  "platforms": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "depth": 2.8
+    },
+    {
+      "x": 5,
+      "y": 0.7,
+      "width": 2.7,
+      "depth": 2.3
+    },
+    {
+      "x": 10,
+      "y": 1.5,
+      "width": 3.0,
+      "depth": 2.3,
+      "color": "teal"
+    },
+    {
+      "x": 15,
+      "y": 0.4,
+      "width": 2.9,
+      "depth": 2.3
+    },
+    {
+      "x": 20,
+      "y": 1.6,
+      "width": 2.8,
+      "depth": 2.3,
+      "color": "rose"
+    },
+    {
+      "x": 25,
+      "y": 2.3,
+      "width": 2.8,
+      "depth": 2.3
+    },
+    {
+      "x": 30,
+      "y": 1.0,
+      "width": 6.5,
+      "depth": 2.8
+    }
+  ],
+  "fireflies": [
+    {
+      "x": 5,
+      "y": 2.05
+    },
+    {
+      "x": 10,
+      "y": 2.85,
+      "color": "teal"
+    },
+    {
+      "x": 15,
+      "y": 1.75
+    },
+    {
+      "x": 20,
+      "y": 2.95,
+      "color": "rose"
+    },
+    {
+      "x": 25,
+      "y": 3.65
+    }
+  ],
+  "hazards": [
+    {
+      "type": "sea",
+      "y": -5
+    },
+    {
+      "type": "wisp",
+      "x": 17.5,
+      "y": 4.6,
+      "rangeX": 0.8,
+      "rangeY": 0.45,
+      "speed": 0.7,
+      "phase": 2.0999999999999996
+    }
+  ],
+  "goal": {
+    "x": 30.5,
+    "y": 1.0
+  },
+  "charts": {
+    "timeTarget": 48,
+    "fireflyTarget": 5,
+    "descriptions": [
+      "Reach the lighthouse",
+      "Gather every firefly",
+      "Arrive within 48 seconds"
+    ]
+  }
+}
