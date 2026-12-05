@@ -23,7 +23,7 @@
   const memoryStore = {};
   const blankProfile = () => ({
     unlocked:["vesper-01"], bank:0, banked:[], upgrades:{capacity:0,radius:0,magnet:0},
-    autoAdvance:false, muted:false, bestWorlds:{}, bestTotal:{bestTime:null,bestScore:0},
+    autoAdvance:false, muted:false, bestLevels:{}, bestWorlds:{}, bestTotal:{bestTime:null,bestScore:0},
     runWorlds:{}, runLevels:{}, runTime:0, runScore:0,
   });
   function availableStores() {
@@ -907,7 +907,12 @@
     const timePoints=Math.round(500*Math.max(0,Math.min(1,2-elapsed/target)));
     return 1000+timePoints+collected*100;
   }
+  const medalFor = (time, par) => time <= par ? "gold" : time <= par * 1.25 ? "silver" : time <= par * 1.6 ? "bronze" : null;
   function recordCompletion() {
+    profile.bestLevels ||= {};
+    const best=profile.bestLevels[level.id];
+    const bestTime=best ? Math.min(best.bestTime,elapsed) : elapsed;
+    profile.bestLevels[level.id]={bestTime,medal:medalFor(bestTime,level.par)};
     const previous=profile.bestWorlds[level.world]||{bestTime:null,bestScore:0};
     // Replaying one crossing must neither duplicate its score nor turn a
     // selected world finale into a faster eight-crossing world record.
@@ -955,7 +960,8 @@
     const worlds=[["VESPER",campaign[0]],["EMBER",campaign[1]],["SOLENNE",campaign[2]]];
     const groups=worlds.map(([world,ids],wi)=>'<section class="level-world"><h3>0'+(wi+1)+' · '+world+'</h3><div class="level-grid">'+ids.map((id,i)=>{
       const data=window.LANTERN_LEVELS.find((l)=>l.id===id),unlocked=isUnlocked(id);
-      return '<button class="level-choice '+(unlocked?"":"locked")+'" data-level="'+id+'" '+(unlocked?"":"disabled")+'><b>'+String(i+1).padStart(2,"0")+'</b><span>'+data.name+'</span>'+(unlocked?"":"<i>LOCKED</i>")+'</button>';
+      const medal=profile.bestLevels?.[id]?.medal;
+      return '<button class="level-choice '+(unlocked?"":"locked")+'" data-level="'+id+'" '+(unlocked?"":"disabled")+'><b>'+String(i+1).padStart(2,"0")+'</b><span>'+data.name+'</span>'+(medal?'<i class="medal '+medal+'" aria-label="'+medal+' medal">◆</i>':unlocked?"":"<i>LOCKED</i>")+'</button>';
     }).join("")+'</div></section>').join("");
     showMenu("CHOOSE A<span> CROSSING</span>","WORLD / LEVEL SELECT","The route opens one crossing at a time.",groups+'<button class="secondary" data-back>Back to the night</button>');
     $("results").querySelectorAll("[data-level]").forEach((b)=>b.onclick=()=>navigateTo(b.dataset.level));
@@ -1088,6 +1094,8 @@
       $("results").hidden = false;
       $("results").innerHTML =
         `<div class="stats"><div>${formatTime(elapsed)}<small>CROSSING TIME</small></div><div>${collected} / ${fireflies.length}<small>FIREFLIES</small></div><div>${earned.filter(Boolean).length} / 3<small>STAR CHARTS</small></div></div><div class="charts">${earned.map((e, i) => `<div class="chart ${e ? "earned" : ""}" title="${level.charts.descriptions[i]}" aria-label="${level.charts.descriptions[i]}: ${e ? "earned" : "not earned"}">✧</div>`).join("")}</div>`;
+      const medal=medalFor(elapsed,level.par);
+      $("results").insertAdjacentHTML("afterbegin",`<p class="medal ${medal||""}" id="level-medal">PAR ${formatTime(level.par)} — ${medal?medal.toUpperCase():"NO MEDAL"}</p>`);
     }
     if(next==="complete"&&profile.autoAdvance&&campaignIndex<23)autoAdvanceTimer=setTimeout(()=>nextButton.click(),3200);
   }
@@ -1562,6 +1570,7 @@
   requestAnimationFrame(frame);
   // Read-only snapshots for reproducible browser QA. No gameplay state writes.
   window.Lanternfall = {
+    medalFor,
     snapshot: () => ({
       state,
       level: level.id,

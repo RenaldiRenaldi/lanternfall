@@ -672,3 +672,17 @@ suite completes.
   software render only).
 - NO OpenGame deploy/publish/submit. GitHub Pages re-verified live after
   push (see BUILD-STATUS.md).
+
+### Session 4a — depth (2026-12-05), implementation in progress
+
+- Scope: colour forks on EMBER 06 / SOLENNE 03,05,07, per-level par and
+  medals, and SOLENNE fuel data. No 4b–4e work or publishing.
+- Added minimal medal result/select UI and per-level best time/medal in the
+  existing `lanternfall-profile`, retaining local/session storage fallback.
+- Fresh baseline campaign is running before any level data changes. The
+  existing same-tip measurements show ~7.2-second SOLENNE crossings, which
+  means 4.5/s plus late +24 refills cannot alone reach 110–120 fuel. Asked
+  whether SOLENNE refill may also be tuned; no extra fuel edit yet.
+- Binding immutable-file rule takes precedence over adding literal `par`
+  to protected VESPER/EMBER 01 JSON: packer will supply those pars, with
+  explicit JSON pars on the other 15 levels.

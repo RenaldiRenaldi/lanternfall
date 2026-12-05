@@ -574,3 +574,10 @@ h1 span {
   .touch #play-footer { font-size: 8px; }
   .touch #instructions { gap: 16px; }
 }
+
+/* Session 4a: compact result and crossing-select medals. */
+.medal { font-size: 13px; letter-spacing: 2px; font-style: normal; }
+.medal.gold { color: #ffd166; }
+.medal.silver { color: #d3e4ef; }
+.medal.bronze { color: #e5a075; }
+#level-medal { margin: 0 0 14px; }
